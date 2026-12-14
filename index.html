@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EasyNutrition – bản thử nghiệm MVP</title>
-<meta name="claude:search" content="Ứng dụng thử nghiệm EasyNutrition: tính TDEE, ghi bữa ăn từ khoảng 150 món Việt và thực phẩm đơn, xem và sửa nhật ký từng ngày trong tuần, lưu món yêu thích để chọn nhanh, ngân sách calo theo tuần hoặc theo ngày. Có màn hình nâng cấp giả và bản tóm tắt để gửi biểu mẫu kiểm định. Giao diện đỏ vàng, giống ứng dụng theo dõi calo như MyFitnessPal.">
+<meta name="claude:search" content="Ứng dụng thử nghiệm EasyNutrition: tính TDEE, ghi bữa ăn từ khoảng 150 món Việt và thực phẩm đơn có nhập số gam, xem và sửa nhật ký từng ngày, lưu món yêu thích. Có hai lối thử: dùng 4 ngày với hai chế độ ngân sách theo ngày và theo tuần, hoặc trải nghiệm nhanh theo danh sách bước, cuối cùng là màn hình góp ý. Giao diện đỏ vàng, giống ứng dụng theo dõi calo như MyFitnessPal.">
 <style>
-:root{--bg:#faf7f6;--card:#fff;--ink:#2b2b2b;--mute:#6b6b6b;--line:#e6dede;--red:#bf2034;--gold:#df9913;--tint:#fbeaec;--track:#ece6e6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1718;--card:#262021;--ink:#f2eded;--mute:#b3a9aa;--line:#3a3233;--red:#e8505f;--gold:#e8a93a;--tint:#3a2226;--track:#3a3233}}
-:root[data-theme="dark"]{--bg:#1b1718;--card:#262021;--ink:#f2eded;--mute:#b3a9aa;--line:#3a3233;--red:#e8505f;--gold:#e8a93a;--tint:#3a2226;--track:#3a3233}
+:root{--bg:#faf7f6;--card:#fff;--ink:#2b2b2b;--mute:#6b6b6b;--line:#e6dede;--red:#bf2034;--gold:#df9913;--tint:#fbeaec;--track:#ece6e6;--ok:#2e7d4f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1718;--card:#262021;--ink:#f2eded;--mute:#b3a9aa;--line:#3a3233;--red:#e8505f;--gold:#e8a93a;--tint:#3a2226;--track:#3a3233;--ok:#6cc896}}
+:root[data-theme="dark"]{--bg:#1b1718;--card:#262021;--ink:#f2eded;--mute:#b3a9aa;--line:#3a3233;--red:#e8505f;--gold:#e8a93a;--tint:#3a2226;--track:#3a3233;--ok:#6cc896}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lato,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 main{max-width:640px;margin:0 auto;padding-block:12px 40px;padding-left:max(4vw,14px,env(safe-area-inset-left,0px));padding-right:max(4vw,14px,env(safe-area-inset-right,0px))}
@@ -20,15 +20,20 @@ header small{color:var(--mute)}
 .tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 h2{font-size:18px;margin:0 0 8px}
-h3{font-size:15px;margin:14px 0 6px}
+h3{font-size:15px;margin:16px 0 6px}
+p{margin:6px 0}
 label{display:block;font-size:14px;color:var(--mute);margin:8px 0 3px}
 input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=checkbox],input[type=radio]{width:auto;margin:0 6px 0 0;accent-color:var(--red)}
+input[type=range]{padding:0;accent-color:var(--red)}
 .row{display:flex;gap:8px}
 .row>*{flex:1}
-.btn{padding:10px 14px;border:0;border-radius:10px;background:var(--red);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{padding:10px 14px;border:0;border-radius:10px;background:var(--red);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
 .btn.alt{background:var(--tint);color:var(--red)}
 .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
 .btn.small{padding:7px 10px;font-size:14px}
+.btn.wide{width:100%;display:block;margin:6px 0}
 .big{font-size:34px;font-weight:800;color:var(--red);line-height:1.1}
 .mute{color:var(--mute);font-size:14px}
 .bar{height:12px;border-radius:8px;background:var(--track);overflow:hidden;margin:6px 0}
@@ -43,6 +48,7 @@ input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);b
 .star{background:none;border:0;font-size:22px;cursor:pointer;color:var(--gold);padding:0 4px;line-height:1}
 .note{background:var(--tint);border-radius:10px;padding:10px;font-size:14px;margin:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .price{border:2px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.price.on{border-color:var(--red)}
 .days{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr)) auto;gap:4px;align-items:center;margin:4px 0}
 .days button{padding:6px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:13px;cursor:pointer;line-height:1.25}
 .days button.on{background:var(--red);color:#fff;border-color:var(--red)}
@@ -62,8 +68,19 @@ input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);b
 .grp button.on{background:var(--ink);color:var(--card)}
 .edit{width:100%;background:var(--bg);border-radius:10px;padding:10px;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
 .edit>div{flex:1;min-width:110px}
-.dr{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;color:var(--ink);font:inherit;text-align:left}
+.dr{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border:0;border-bottom:1px solid var(--line);cursor:pointer;background:none;width:100%;color:var(--ink);font:inherit;text-align:left}
 .nw{white-space:nowrap}
+.jr{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--card))}
+.pill{font-size:13px;font-weight:700;padding:3px 9px;border-radius:12px;background:var(--red);color:#fff}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.steps{margin:8px 0 0;padding-left:20px;font-size:14px}
+.steps li{margin:3px 0}
+.steps li.ok{color:var(--ok);font-weight:700}
+.opt{display:flex;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;color:var(--ink);font-size:15px;cursor:pointer}
+.mini{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));gap:4px;align-items:end;height:84px;margin:6px 0}
+.mini span{font-size:12px;color:var(--mute);align-self:center;padding-right:4px}
+.mini i{display:block;border-radius:4px 4px 0 0;background:var(--gold)}
+.mini i.hi{background:var(--red)}
 </style>
 <style>html,body{margin:0;-webkit-text-size-adjust:100%}</style>
 </head>
@@ -74,8 +91,9 @@ input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);b
 </main>
 <script>
 {
-// Sau khi chạy đoạn mã tạo biểu mẫu, dán "Đường dẫn điền sẵn" vào đây để bật nút "Gửi cho nhóm".
+// Dán "Đường dẫn điền sẵn" (tab Kiem dinh trong bảng tính) vào đây để app tự gửi dữ liệu ẩn danh cho nhóm.
 const FORM_PREFILL = "";
+const VER = "3";
 
 // [tên, đơn vị, kcal, đạm g, carb g, béo g]; đơn vị "g" nghĩa là giá trị cho 100 g. Số liệu tham khảo, chưa thẩm định.
 const RAW = [
@@ -97,23 +115,23 @@ const GROUPS = RAW.map(r => r[0]);
 const ACT = [["Ít vận động (ngồi nhiều)",1.2],["Nhẹ (1–3 buổi/tuần)",1.375],["Vừa (3–5 buổi/tuần)",1.55],["Nhiều (6–7 buổi/tuần)",1.725],["Rất nhiều (tập 2 lần/ngày)",1.9]];
 const GOALS = {cut:["Giảm mỡ",0.82,2], keep:["Duy trì",1,1.6], bulk:["Tăng cơ",1.08,1.8]};
 const DN = ["T2","T3","T4","T5","T6","T7","CN"];
-const KEY = "easynutrition_mvp_v2", OLD = "easynutrition_mvp_v1";
+const FEATS = ["Nhận diện món ăn bằng ảnh không giới hạn","Báo cáo vi chất chi tiết","Thực đơn, meal-prep cá nhân hóa","Không quảng cáo","Đồng bộ đồng hồ và ứng dụng sức khỏe","Không có tính năng nào"];
+const PLANS = [["Chỉ dùng bản miễn phí","TDEE, ghi món, ngân sách tuần, vài lượt chụp ảnh mỗi ngày"],["Cơ bản 19.000 đ/tháng","Thêm lượt chụp ảnh, lưu công thức không giới hạn"],["Pro 49.000 đ/tháng","Ảnh không giới hạn, báo cáo vi chất, meal-prep nâng cao, không quảng cáo, đồng bộ đồng hồ"]];
+const KEY = "easynutrition_mvp_v3", OLDS = ["easynutrition_mvp_v2"];
 const uid = () => Math.random().toString(36).slice(2, 9);
+const blank = () => ({id: uid().slice(0, 6), consent: false, track: null, start: null, order: null, p: null, log: [], fav: [], custom: [], fb: {}, fbDone: false, up: null, cal: false, done: {}, lastSent: 0, dirty: true});
 
-let S = {id: uid().slice(0, 6), consent: false, p: null, code: "", mode: "week", log: [], fav: [], custom: [], fb: {}, up: null};
+let S = blank();
 try {
   const r = localStorage.getItem(KEY);
   if (r) Object.assign(S, JSON.parse(r));
-  else {
-    const o = localStorage.getItem(OLD);
-    if (o) {
-      const v = JSON.parse(o);
-      Object.assign(S, {id: v.id || S.id, consent: !!v.consent, p: v.p || null, fb: v.fb || {}, up: v.up || null});
-      S.log = (v.log || []).map(e => ({id: uid(), d: e.d, n: e.n, u: "phần", q: 1, b: {k: e.k || 0, p: e.p || 0, c: e.c || 0, f: e.f || 0}, m: e.m || "search", ms: e.ms || 0, t: Date.now()}));
-    }
+  else for (const k of OLDS) {
+    const o = localStorage.getItem(k);
+    if (o) { const v = JSON.parse(o); S.id = v.id || S.id; S.p = v.p || null; S.fav = v.fav || []; S.custom = v.custom || []; S.log = (v.log || []).filter(e => e && e.b && e.d); break; }
   }
 } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { S.dirty = true; persist(); };
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num = v => Math.round(v).toLocaleString("vi-VN");
@@ -123,49 +141,58 @@ const pad = n => String(n).padStart(2, "0");
 const ds = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 const pd = s => { const [a, b, c] = s.split("-").map(Number); return new Date(a, b - 1, c); };
 const addD = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ds(d); };
+const diff = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
 const today = () => ds(new Date());
-const monday = s => addD(s, -((pd(s).getDay() + 6) % 7));
-const week = s => { const m = monday(s); return [0,1,2,3,4,5,6].map(i => addD(m, i)); };
 const dlabel = s => { const d = pd(s); return DN[(d.getDay() + 6) % 7] + " " + d.getDate() + "/" + (d.getMonth() + 1); };
+const trialDay = d => S.start ? diff(S.start, d) + 1 : 0;
+// "Tuần" tính 7 ngày kể từ ngày bắt đầu thử, để chế độ tuần luôn có đủ 7 ngày phía trước.
+const cycleStart = d => S.start ? addD(S.start, 7 * Math.floor(diff(S.start, d) / 7)) : addD(d, -((pd(d).getDay() + 6) % 7));
+const week = d => { const m = cycleStart(d); return [0,1,2,3,4,5,6].map(i => addD(m, i)); };
+// Lối 4 ngày: 2 ngày đầu một chế độ, 2 ngày sau chế độ kia (thứ tự ngẫu nhiên). Ngoài 4 ngày đó và ở lối nhanh: theo tuần.
+const modeFor = d => {
+  if (S.track !== "full") return "week";
+  const t = trialDay(d);
+  if (t < 1 || t > 4) return "week";
+  const first = S.order === "dw" ? "day" : "week";
+  return t <= 2 ? first : (first === "day" ? "week" : "day");
+};
+const modeName = m => m === "day" ? "theo ngày" : "theo tuần";
 
 const fac = e => e.u === "g" ? e.q / 100 : e.q;
 const val = (e, k) => (e.b[k] || 0) * fac(e);
 const dayLog = s => S.log.filter(e => e.d === s);
 const dayK = s => dayLog(s).reduce((a, e) => a + val(e, "k"), 0);
 const qtyText = e => e.u === "g" ? n1(e.q) + " g" : n1(e.q) + " " + e.u;
-const unitText = f => f.u === "g" ? "100 g" : "1 " + f.u;
 const food = n => FOODS.find(f => f.n === n) || S.custom.find(f => f.n === n);
-const fromEntry = n => { for (let i = S.log.length - 1; i >= 0; i--) if (S.log[i].n === n) { const e = S.log[i]; return {n, u: e.u, k: e.b.k, p: e.b.p, c: e.b.c, f: e.b.f, g: "Món của bạn"}; } return null; };
 const baseOf = f => ({k: f.k, p: f.p, c: f.c, f: f.f});
 const per100 = f => f.u === "g" ? baseOf(f) : {k: f.k * 100 / f.w, p: f.p * 100 / f.w, c: f.c * 100 / f.w, f: f.f * 100 / f.w};
 const lastOf = n => { for (let i = S.log.length - 1; i >= 0; i--) if (S.log[i].n === n) return S.log[i]; return null; };
+const fromEntry = n => { const e = lastOf(n); return e ? {n, u: e.u, k: e.b.k, p: e.b.p, c: e.b.c, f: e.b.f, g: "Món của bạn"} : null; };
 const anyFood = n => food(n) || fromEntry(n);
-const lastQ = n => { for (let i = S.log.length - 1; i >= 0; i--) if (S.log[i].n === n) return S.log[i].q; const f = anyFood(n); return f && f.u === "g" ? 100 : 1; };
 
 function calc(p) {
   const bmr = 10 * p.w + 6.25 * p.h - 5 * p.age + (p.sex === "m" ? 5 : -161), tdee = bmr * p.act, g = GOALS[p.goal];
   const floor = Math.max(bmr, p.sex === "m" ? 1500 : 1200), t = Math.max(tdee * g[1], floor);
   return {bmr, tdee, t, floor, pr: p.w * g[2]};
 }
-// Ngân sách của một ngày: theo tuần thì chia phần còn lại của tuần cho các ngày còn lại (từ ngày đó đến chủ nhật),
-// giới hạn trong khoảng 80–130% mục tiêu ngày và không dưới mức sàn; theo ngày thì luôn bằng mục tiêu ngày.
+// Theo tuần: phần còn lại của 7 ngày chia đều cho các ngày còn lại, giữ trong khoảng 80–130% mục tiêu ngày và không dưới mức sàn.
 function allowFor(s) {
   const c = calc(S.p);
-  if (S.mode === "day") return c.t;
+  if (modeFor(s) === "day") return c.t;
   const w = week(s), i = w.indexOf(s), before = w.slice(0, i).reduce((a, d) => a + dayK(d), 0);
-  const v = (7 * c.t - before) / (7 - i);
-  return Math.min(1.3 * c.t, Math.max(v, Math.max(c.floor, 0.8 * c.t)));
+  return Math.min(1.3 * c.t, Math.max((7 * c.t - before) / (7 - i), Math.max(c.floor, 0.8 * c.t)));
 }
 
-let tab = "day", sel = today(), wk = monday(today()), panel = null, q = "", grp = "", edit = null, msg = "", undo = null;
+let tab = "day", sel = today(), wk = null, panel = null, q = "", grp = "", edit = null, msg = "", undo = null, demoOver = 800, showSum = false;
 
 function toggleFav(n) {
   if (!food(n)) { const f = fromEntry(n); if (f) S.custom.push(f); }
   S.fav = S.fav.includes(n) ? S.fav.filter(x => x !== n) : [...S.fav, n];
   save();
 }
-function addEntry(n, u, qv, b, m) {
-  S.log.push({id: uid(), d: sel, n, u, q: qv, b, m, ms: Math.round(performance.now() - panel.t0), t: Date.now()});
+function addEntry(n, u, qv, b, m, wg) {
+  S.log.push({id: uid(), d: sel, n, u, q: qv, b, m, wg: !!wg, ms: Math.round(performance.now() - panel.t0), t: Date.now()});
+  if (sel !== today()) S.done.other = true;
   panel.t0 = performance.now();
   save();
   msg = "Đã thêm " + n + " (" + (u === "g" ? n1(qv) + " g" : n1(qv) + " " + u) + ") vào " + dlabel(sel);
@@ -173,21 +200,63 @@ function addEntry(n, u, qv, b, m) {
 function addDefault(f, m) { if (f.u === "g") addEntry(f.n, "g", f.w || 100, baseOf(f), m); else addEntry(f.n, f.u, 1, baseOf(f), m); }
 const starBtn = n => `<button class="star" data-a="star" data-v="${esc(n)}" aria-label="Lưu món">${S.fav.includes(n) ? "★" : "☆"}</button>`;
 
+function quickSteps() {
+  return [
+    ["Tính TDEE trong tab Hồ sơ", !!S.p],
+    ["Ghi một món bằng Tìm món", S.log.some(e => e.m === "search")],
+    ["Nhập số gam cho một món (ô \"cân (g)\")", S.log.some(e => e.wg)],
+    ["Bấm ☆ lưu một món, rồi thêm lại bằng tab Đã lưu", S.log.some(e => e.m === "saved")],
+    ["Thêm hoặc sửa món ở một ngày khác (bấm hôm qua)", !!S.done.other],
+    ["So sánh hai chế độ ngân sách (tab Góp ý)", !!S.done.demo],
+    ["Xem và chọn gói nâng cao (tab Hồ sơ)", !!S.up]
+  ];
+}
+
+function ics(days) {
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//EasyNutrition//MVP//VI", "CALSCALE:GREGORIAN"];
+  [[12, "bữa trưa"], [19, "bữa tối"]].forEach(([h, t]) => {
+    L.push("BEGIN:VEVENT", "UID:" + S.id + "-" + h + "@easynutrition", "DTSTAMP:" + stamp, "DTSTART:" + today().replace(/-/g, "") + "T" + pad(h) + "0000",
+      "DURATION:PT10M", "RRULE:FREQ=DAILY;COUNT=" + days, "SUMMARY:EasyNutrition: ghi " + t, "DESCRIPTION:Mở EasyNutrition và ghi " + t + " của bạn.",
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Ghi " + t, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT");
+  });
+  L.push("END:VCALENDAR");
+  return L.join("\r\n");
+}
+const calLink = () => `<a class="btn alt small" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics(Math.max(1, 5 - trialDay(today()))))}" download="EasyNutrition-nhac-gio-an.ics" data-a="cal">Thêm nhắc giờ ăn vào Lịch</a>`;
+
 function view() {
   const el = document.getElementById("app");
-  if (!S.consent) {
-    el.innerHTML = `<div class="card"><h2>Chào bạn, mời bạn dùng thử</h2><p>EasyNutrition giúp tính TDEE, ghi bữa ăn món Việt và chia ngân sách calo theo tuần. Đây là bản thử nghiệm của nhóm sinh viên HUST, số liệu dinh dưỡng chỉ mang tính tham khảo.</p>
-<p class="mute">Dữ liệu của bạn (tuổi, chiều cao, cân nặng, bữa ăn) chỉ lưu trên thiết bị này. Cuối thử nghiệm, bạn tự gửi bản tóm tắt ẩn danh cho nhóm.</p>
-<label><input type="checkbox" id="ok18" style="width:auto"> Tôi từ 18 tuổi trở lên</label><label><input type="checkbox" id="okdata" style="width:auto"> Tôi đồng ý dùng thử và lưu dữ liệu trên thiết bị này</label>
-<p class="mute" id="cm"></p><button class="btn" data-a="consent">Bắt đầu</button></div>`;
-    return;
-  }
-  if (!S.p && tab !== "me" && tab !== "up") tab = "me";
-  const tabs = [["day","Nhật ký"],["week","Tuần"],["me","Hồ sơ"],["up","Nâng cấp"]];
+  if (!S.consent) { el.innerHTML = startView(); return; }
+  if (!S.p && (tab === "day" || tab === "week")) tab = "me";
+  const tabs = [["day","Nhật ký"],["week","Tuần"],["me","Hồ sơ"],["fb","Góp ý"]];
   let h = `<div class="tabs">${tabs.map(t => `<button data-a="tab" data-v="${t[0]}" class="${tab === t[0] ? "on" : ""}">${t[1]}</button>`).join("")}</div>`;
   if (msg) h += `<div class="note"><span>${esc(msg)}</span>${undo ? `<button class="btn small alt" data-a="undo">Hoàn tác</button>` : ""}</div>`;
-  h += tab === "me" ? meView() : tab === "day" ? dayView() : tab === "week" ? weekView() : upView();
+  h += tab === "me" ? meView() : tab === "day" ? dayView() : tab === "week" ? weekView() : fbView();
   el.innerHTML = h;
+}
+
+function startView() {
+  return `<div class="card"><h2>Chào bạn, mời bạn dùng thử EasyNutrition</h2><p>Ứng dụng giúp tính TDEE, ghi bữa ăn món Việt (có thể nhập số gam) và chia ngân sách calo theo ngày hoặc theo tuần. Đây là bản thử nghiệm của nhóm sinh viên HUST, số liệu dinh dưỡng chỉ mang tính tham khảo.</p>
+<p class="mute">Ứng dụng tự gửi về bảng tính của nhóm các số liệu ẩn danh: khoảng tuổi, giới tính, loại thiết bị, số món và số ngày đã ghi, thời gian ghi, tên các món bạn phải tự nhập và câu trả lời góp ý. Không gửi cân nặng, chiều cao hay nhật ký ăn chi tiết. Dữ liệu chỉ dùng cho báo cáo học phần và được xóa sau đó.</p>
+<label class="opt"><input type="checkbox" id="ok18"> Tôi từ 18 tuổi trở lên</label><label class="opt"><input type="checkbox" id="okdata"> Tôi đồng ý tham gia và gửi số liệu ẩn danh như trên</label>
+<p class="mute" id="cm"></p>
+<h3>Chọn cách thử</h3>
+<button class="btn wide" data-a="start" data-v="full">Dùng thử 4 ngày (khuyến khích)<br><span style="font-weight:400;font-size:14px">Ghi bữa ăn hằng ngày, góp ý vào ngày thứ 4</span></button>
+<button class="btn wide ghost" data-a="start" data-v="quick">Trải nghiệm nhanh khoảng 10 phút<br><span style="font-weight:400;font-size:14px">Làm theo danh sách bước, góp ý ngay</span></button></div>`;
+}
+
+function journey() {
+  if (S.track === "full") {
+    const td = trialDay(today()), m = modeFor(today());
+    const txt = m === "day" ? "Mỗi ngày một mục tiêu cố định; ăn vượt hôm nay không bù sang ngày sau." : "Ngân sách tính cho 7 ngày; ăn vượt hôm nay thì các ngày sau tự giảm nhẹ.";
+    return `<div class="card jr"><div class="row2"><b>${td <= 4 ? "Ngày thử " + td + "/4" : "Đã đủ 4 ngày thử"}</b>${td <= 4 ? `<span class="pill">Hôm nay: ${modeName(m)}</span>` : ""}</div>
+<p class="mute">${td <= 4 ? (td === 3 ? "Từ hôm nay bạn chuyển sang chế độ " + modeName(m) + ". " : "") + txt : "Cảm ơn bạn đã dùng đủ 4 ngày. Hãy gửi góp ý nếu chưa gửi."}</p>
+<div class="acts">${!S.cal && td <= 4 ? calLink() : ""}<button class="btn small ${td >= 4 && !S.fbDone ? "" : "ghost"}" data-a="tab" data-v="fb">${S.fbDone ? "Sửa góp ý" : td >= 4 ? "Góp ý và kết thúc" : "Kết thúc sớm và góp ý"}</button></div></div>`;
+  }
+  const st = quickSteps(), n = st.filter(x => x[1]).length;
+  return `<div class="card jr"><div class="row2"><b>Trải nghiệm nhanh · ${n}/${st.length} bước</b><button class="btn small ${n >= st.length && !S.fbDone ? "" : "ghost"}" data-a="tab" data-v="fb">${S.fbDone ? "Sửa góp ý" : "Góp ý"}</button></div>
+<div class="bar gold"><i style="width:${n / st.length * 100}%"></i></div><ol class="steps">${st.map(([l, d]) => `<li class="${d ? "ok" : ""}">${d ? "✓ " : ""}${esc(l)}</li>`).join("")}</ol></div>`;
 }
 
 function strip() {
@@ -200,26 +269,25 @@ function strip() {
 
 function dayView() {
   const c = calc(S.p), al = allowFor(sel), L = dayLog(sel), sum = k => L.reduce((a, e) => a + val(e, k), 0);
-  const eaten = sum("k"), left = al - eaten;
-  const w = week(sel), used = w.reduce((a, d) => a + dayK(d), 0);
-  let h = strip() + `<div class="card"><div class="mute">${dlabel(sel)}${sel === today() ? " · hôm nay" : ""} · ${S.mode === "day" ? "mục tiêu cố định theo ngày" : "được ăn (đã cân bằng theo tuần)"}</div>
+  const eaten = sum("k"), left = al - eaten, m = modeFor(sel), used = week(sel).reduce((a, d) => a + dayK(d), 0);
+  let h = journey() + strip() + `<div class="card"><div class="mute">${dlabel(sel)}${sel === today() ? " · hôm nay" : ""} · ${m === "day" ? "mục tiêu cố định theo ngày" : "được ăn (đã cân bằng theo tuần)"}</div>
 <div class="big">${num(al)} kcal</div><div class="bar ${left < 0 ? "over" : ""}"><i style="width:${Math.min(100, eaten / al * 100)}%"></i></div>
 <div class="row"><div><b>${num(eaten)}</b> <span class="mute">đã ăn</span></div><div style="text-align:right"><b>${num(Math.abs(left))}</b> <span class="mute">${left >= 0 ? "còn lại" : "vượt"}</span></div></div>
 <div class="mute">Đạm ${num(sum("p"))}/${num(c.pr)} g · Carb ${num(sum("c"))} g · Béo ${num(sum("f"))} g</div>
-${S.mode === "week" ? `<div class="mute" style="margin-top:6px">Tuần này: ${num(used)} / ${num(7 * c.t)} kcal</div>` : ""}</div>`;
+${m === "week" ? `<div class="mute" style="margin-top:6px">7 ngày này: ${num(used)} / ${num(7 * c.t)} kcal</div>` : ""}</div>`;
   h += panel ? addView() : `<button class="btn" data-a="add" style="width:100%">+ Thêm món vào ${dlabel(sel)}</button>`;
-  h += `<div class="card"><h2>Món đã ghi · ${dlabel(sel)}</h2>${L.length ? L.map(e => entryRow(e)).join("") : `<p class="mute">Chưa có món nào trong ngày này.</p>`}</div>`;
+  h += `<div class="card"><h2>Món đã ghi · ${dlabel(sel)}</h2>${L.length ? L.map(entryRow).join("") : `<p class="mute">Chưa có món nào trong ngày này.</p>`}</div>`;
   return h;
 }
 
 function entryRow(e) {
-  let h = `<div class="item"><div>${esc(e.n)}<div class="mute">${qtyText(e)} · ${num(val(e, "k"))} kcal · đạm ${num(val(e, "p"))} g</div></div>${starBtn(e.n)}
+  let h = `<div class="item"><div>${esc(e.n)}<div class="mute">${esc(qtyText(e))} · ${num(val(e, "k"))} kcal · đạm ${num(val(e, "p"))} g</div></div>${starBtn(e.n)}
 <button class="btn ghost small" data-a="edit" data-v="${e.id}">Sửa</button><button class="btn ghost small" data-a="del" data-v="${e.id}">Xóa</button>`;
   if (edit === e.id) {
-    const fd = FOODS.find(f => f.n === e.n), custom = !fd, two = fd && fd.u !== "g" && fd.w;
+    const fd = FOODS.find(f => f.n === e.n), two = fd && fd.u !== "g" && fd.w;
     h += `<div class="edit"><div><label for="eq">${e.u === "g" ? "Khối lượng (g)" : "Số " + esc(e.u)}</label><input id="eq" type="number" inputmode="decimal" min="0.1" step="${e.u === "g" ? 10 : 0.5}" value="${+e.q.toFixed(2)}"></div>
 ${two ? `<div><label for="eu">Đơn vị</label><select id="eu"><option value="${esc(fd.u)}" ${e.u !== "g" ? "selected" : ""}>${esc(fd.u)} (≈${fd.w} g)</option><option value="g" ${e.u === "g" ? "selected" : ""}>gam (đã cân)</option></select></div>` : ""}
-${custom ? `<div><label for="ek">Calo mỗi ${e.u === "g" ? "100 g" : esc(e.u)}</label><input id="ek" type="number" inputmode="decimal" min="0" value="${e.b.k}"></div>` : ""}
+${!fd ? `<div><label for="ek">Calo mỗi ${e.u === "g" ? "100 g" : esc(e.u)}</label><input id="ek" type="number" inputmode="decimal" min="0" value="${e.b.k}"></div>` : ""}
 <div><label for="ed">Ngày</label><select id="ed">${week(e.d).filter(d => d <= today()).map(d => `<option value="${d}" ${d === e.d ? "selected" : ""}>${dlabel(d)}</option>`).join("")}</select></div>
 <button class="btn small" data-a="esave" data-v="${e.id}">Lưu</button><button class="btn ghost small" data-a="ecancel">Hủy</button></div>`;
   }
@@ -230,16 +298,17 @@ function addView() {
   const m = panel.m;
   let h = `<div class="card"><h2>Thêm món vào ${dlabel(sel)}</h2><div class="tabs">${[["search","Tìm món"],["saved","Đã lưu"],["manual","Nhập tay"]].map(t => `<button data-a="m" data-v="${t[0]}" class="${m === t[0] ? "on" : ""}">${t[1]}</button>`).join("")}</div>`;
   if (m === "search") {
-    const all = FOODS.concat(S.custom), nq = norm(q);
-    const rank = f => { const x = norm(f.n); return x.startsWith(nq) ? 0 : (" " + x).includes(" " + nq) ? 1 : 2; };
-    const res = all.filter(f => (!grp || f.g === grp) && norm(f.n).includes(nq)).sort((a, b) => rank(a) - rank(b)).slice(0, 40);
+    const nq = norm(q), rank = f => { const x = norm(f.n); return x.startsWith(nq) ? 0 : (" " + x).includes(" " + nq) ? 1 : 2; };
+    const res = FOODS.concat(S.custom).filter(f => (!grp || f.g === grp) && norm(f.n).includes(nq)).sort((a, b) => rank(a) - rank(b)).slice(0, 40);
     h += `<input id="q" placeholder="Gõ tên món, có dấu hay không đều được: pho, uc ga…" value="${esc(q)}" autocomplete="off">
-<div class="grp">${["", ...GROUPS].map(g => `<button data-a="grp" data-v="${esc(g)}" class="${grp === g ? "on" : ""}">${g ? esc(g) : "Tất cả"}</button>`).join("")}</div>`;
-    h += `<p class="mute">Có cân thì nhập số gam vào ô "cân (g)" để chính xác hơn. Để trống thì tính theo 1 phần, hoặc theo khối lượng gợi ý in mờ trong ô.</p>`;
-    h += res.length ? res.map((f, i) => { const hp = per100(f.w || f.u === "g" ? f : {...f, u: "g"});
-      return `<div class="item"><div>${esc(f.n)}<div class="mute">${f.u === "g" ? `100 g: ${num(f.k)} kcal · đạm ${n1(f.p)} g` : `1 ${esc(f.u)}${f.w ? ` (≈${f.w} g)` : ""}: ${num(f.k)} kcal${f.w ? ` · 100 g: ${num(hp.k)} kcal` : ""} · đạm ${n1(f.p)} g`}</div></div><span class="ctl">${starBtn(f.n)}
+<div class="grp">${["", ...GROUPS].map(g => `<button data-a="grp" data-v="${esc(g)}" class="${grp === g ? "on" : ""}">${g ? esc(g) : "Tất cả"}</button>`).join("")}</div>
+<p class="mute">Có cân thì nhập số gam vào ô "cân (g)" để chính xác hơn. Để trống thì tính theo 1 phần, hoặc theo khối lượng gợi ý in mờ trong ô.</p>`;
+    h += res.length ? res.map((f, i) => {
+      const hp = f.w ? per100(f) : null;
+      return `<div class="item"><div>${esc(f.n)}<div class="mute">${f.u === "g" ? `100 g: ${num(f.k)} kcal · đạm ${n1(f.p)} g` : `1 ${esc(f.u)}${f.w ? ` (≈${f.w} g)` : ""}: ${num(f.k)} kcal${hp ? ` · 100 g: ${num(hp.k)} kcal` : ""} · đạm ${n1(f.p)} g`}</div></div><span class="ctl">${starBtn(f.n)}
 ${f.u === "g" || f.w ? `<input class="qty" id="qg${i}" type="number" inputmode="decimal" min="1" step="10" placeholder="${f.u === "g" ? (f.w || 100) : "cân (g)"}" aria-label="Khối lượng (g), không bắt buộc"><span class="mute">g</span>` : ""}
-<button class="btn alt small" data-a="pick" data-v="${esc(f.n)}" data-i="${i}">Thêm</button></span></div>`; }).join("") : `<p class="mute">Không tìm thấy. Thử từ khác, hoặc dùng tab Nhập tay.</p>`;
+<button class="btn alt small" data-a="pick" data-v="${esc(f.n)}" data-i="${i}">Thêm</button></span></div>`;
+    }).join("") : `<p class="mute">Không tìm thấy. Thử từ khác, hoặc dùng tab Nhập tay.</p>`;
   } else if (m === "saved") {
     const recent = [];
     for (let i = S.log.length - 1; i >= 0 && recent.length < 10; i--) { const n = S.log[i].n; if (!recent.includes(n) && !S.fav.includes(n)) recent.push(n); }
@@ -250,92 +319,135 @@ ${f.u === "g" || f.w ? `<input class="qty" id="qg${i}" type="number" inputmode="
   } else {
     h += `<label for="mn">Tên món</label><input id="mn"><div class="row"><div><label for="mk">Calo (kcal)</label><input id="mk" type="number" inputmode="decimal" min="0"></div><div><label for="mp">Đạm (g)</label><input id="mp" type="number" inputmode="decimal" min="0"></div></div>
 <div class="row"><div><label for="mc">Carb (g)</label><input id="mc" type="number" inputmode="decimal" min="0"></div><div><label for="mf">Béo (g)</label><input id="mf" type="number" inputmode="decimal" min="0"></div></div>
-<label><input type="checkbox" id="msave" style="width:auto"> Lưu vào món yêu thích</label><p><button class="btn" data-a="manual">Lưu món</button></p>`;
+<label class="opt"><input type="checkbox" id="msave"> Lưu vào món yêu thích</label><p><button class="btn" data-a="manual">Lưu món</button></p>`;
   }
   return h + `<p><button class="btn ghost" data-a="cancel">Đóng</button></p></div>`;
 }
 
 function weekView() {
-  const c = calc(S.p), T = c.t, t = today(), w = week(wk), vals = w.map(dayK), mx = Math.max(T * 1.4, ...vals), H = 128;
-  const used = vals.reduce((a, v) => a + v, 0), past = w.filter(d => d <= t).length;
-  const inTarget = w.filter((d, i) => d <= t && vals[i] > 0 && Math.abs(vals[i] - T) <= 0.1 * T).length;
+  const c = calc(S.p), T = c.t, t = today();
+  if (!wk) wk = cycleStart(sel);
+  const w = week(wk), vals = w.map(dayK), mx = Math.max(T * 1.4, ...vals), H = 128, used = vals.reduce((a, v) => a + v, 0);
   let h = `<div class="card"><div class="days" style="grid-template-columns:auto 1fr auto"><button class="nav" data-a="wshift" data-v="-7">‹</button><b style="text-align:center">${dlabel(w[0])} – ${dlabel(w[6])}</b><button class="nav" data-a="wshift" data-v="7" ${addD(w[6], 1) <= t ? "" : "disabled"}>›</button></div>
 <div class="chart">${w.map((d, i) => `<button data-a="goday" data-v="${d}" class="${d === sel ? "sel" : ""}" ${d > t ? "disabled" : ""}><span>${vals[i] ? n1(vals[i] / 1000) + "k" : ""}</span><i style="height:${Math.max(2, vals[i] / mx * H)}px"></i></button>`).join("")}<div class="tline" style="bottom:${T / mx * H}px"></div></div>
-<div class="dn">${DN.map(x => `<span>${x}</span>`).join("")}</div><p class="mute">Đường nét đứt: mục tiêu ngày ${num(T)} kcal. Bấm một cột để xem và sửa ngày đó.</p>`;
-  h += S.mode === "week"
-    ? `<div class="bar gold"><i style="width:${Math.min(100, used / (7 * T) * 100)}%"></i></div><p><b>${num(used)}</b> / ${num(7 * T)} kcal ngân sách tuần · ${w.includes(t) ? `còn <b>${num(Math.max(0, 7 * T - used))}</b> kcal cho ${w.filter(d => d >= t).length} ngày (tính cả hôm nay)` : `tuần đã qua, ${used <= 7 * T ? "dưới" : "vượt"} ngân sách <b>${num(Math.abs(7 * T - used))}</b> kcal`}</p>`
-    : `<p>${inTarget}/${past} ngày nằm trong khoảng ±10% mục tiêu</p>`;
-  h += `</div><div class="card"><h2>Từng ngày</h2>${w.filter(d => d <= t).map(d => `<button class="dr" data-a="goday" data-v="${d}"><span>${dlabel(d)}</span><span class="mute nw">${dayLog(d).length} món · <b>${num(dayK(d))}</b> kcal ›</span></button>`).join("")}</div>`;
+<div class="dn">${w.map(d => `<span>${DN[(pd(d).getDay() + 6) % 7]}</span>`).join("")}</div>
+${S.track === "full" ? `<div class="dn">${w.map(d => `<span>${trialDay(d) >= 1 && trialDay(d) <= 4 ? (modeFor(d) === "day" ? "ngày" : "tuần") : ""}</span>`).join("")}</div>` : ""}
+<p class="mute">Đường nét đứt: mục tiêu ngày ${num(T)} kcal. Bấm một cột để xem và sửa ngày đó.</p>
+<div class="bar gold"><i style="width:${Math.min(100, used / (7 * T) * 100)}%"></i></div><p><b>${num(used)}</b> / ${num(7 * T)} kcal của 7 ngày${w.includes(t) ? ` · còn <b>${num(Math.max(0, 7 * T - used))}</b> kcal cho ${w.filter(d => d >= t).length} ngày (tính cả hôm nay)` : ""}</p></div>`;
+  h += `<div class="card"><h2>Từng ngày</h2>${w.filter(d => d <= t).map(d => `<button class="dr" data-a="goday" data-v="${d}"><span>${dlabel(d)}</span><span class="mute nw">${dayLog(d).length} món · <b>${num(dayK(d))}</b> kcal ›</span></button>`).join("") || `<p class="mute">Chưa có ngày nào.</p>`}</div>`;
   const agg = {};
   S.log.filter(e => w.includes(e.d)).forEach(e => { const a = agg[e.n] || (agg[e.n] = {n: e.n, c: 0, k: 0}); a.c++; a.k += val(e, "k"); });
   const list = Object.values(agg).sort((a, b) => b.c - a.c);
-  h += `<div class="card"><h2>Món đã ăn trong tuần</h2><p class="mute">Bấm ☆ để lưu vào lựa chọn nhanh.</p>${list.length ? list.map(a => `<div class="item"><div>${esc(a.n)}<div class="mute">${a.c} lần · ${num(a.k)} kcal</div></div>${starBtn(a.n)}</div>`).join("") : `<p class="mute">Tuần này chưa có món nào.</p>`}</div>`;
-  return h;
+  return h + `<div class="card"><h2>Món đã ăn trong 7 ngày này</h2><p class="mute">Bấm ☆ để lưu vào lựa chọn nhanh.</p>${list.length ? list.map(a => `<div class="item"><div>${esc(a.n)}<div class="mute">${a.c} lần · ${num(a.k)} kcal</div></div>${starBtn(a.n)}</div>`).join("") : `<p class="mute">Chưa có món nào.</p>`}</div>`;
 }
 
 function meView() {
   const p = S.p || {sex: "m", age: 20, h: 170, w: 60, act: 1.375, goal: "cut"}, c = S.p ? calc(p) : null;
-  return `<div class="card"><h2>Hồ sơ và TDEE (miễn phí)</h2><div class="row"><div><label for="sex">Giới tính</label><select id="sex"><option value="m" ${p.sex === "m" ? "selected" : ""}>Nam</option><option value="f" ${p.sex === "f" ? "selected" : ""}>Nữ</option></select></div><div><label for="age">Tuổi (từ 18)</label><input id="age" type="number" min="18" max="80" value="${p.age}"></div></div>
+  let h = `<div class="card"><h2>Hồ sơ và TDEE (miễn phí)</h2><div class="row"><div><label for="sex">Giới tính</label><select id="sex"><option value="m" ${p.sex === "m" ? "selected" : ""}>Nam</option><option value="f" ${p.sex === "f" ? "selected" : ""}>Nữ</option></select></div><div><label for="age">Tuổi (từ 18)</label><input id="age" type="number" min="18" max="80" value="${p.age}"></div></div>
 <div class="row"><div><label for="h">Chiều cao (cm)</label><input id="h" type="number" min="120" max="220" value="${p.h}"></div><div><label for="w">Cân nặng (kg)</label><input id="w" type="number" min="30" max="200" value="${p.w}"></div></div>
 <label for="act">Mức vận động</label><select id="act">${ACT.map(a => `<option value="${a[1]}" ${p.act == a[1] ? "selected" : ""}>${a[0]}</option>`).join("")}</select>
 <label for="goal">Mục tiêu</label><select id="goal">${Object.entries(GOALS).map(([k, g]) => `<option value="${k}" ${p.goal === k ? "selected" : ""}>${g[0]}</option>`).join("")}</select>
-<h3>Thông tin thử nghiệm</h3><div class="row"><div><label for="code">Mã người thử (nhóm cấp)</label><input id="code" placeholder="T01" value="${esc(S.code || "")}"></div>
-<div><label for="mode">Chế độ ngân sách (nhóm giao)</label><select id="mode"><option value="week" ${S.mode !== "day" ? "selected" : ""}>Theo tuần</option><option value="day" ${S.mode === "day" ? "selected" : ""}>Theo ngày</option></select></div></div>
-<p><button class="btn" data-a="calc">Lưu và tính mục tiêu</button></p></div>` +
-  (c ? `<div class="card"><div class="mute">Mục tiêu mỗi ngày</div><div class="big">${num(c.t)} kcal</div><p class="mute">TDEE ${num(c.tdee)} kcal · BMR ${num(c.bmr)} kcal · đạm tham khảo ${num(c.pr)} g mỗi ngày. Công thức Mifflin–St Jeor; mức sàn an toàn ${num(c.floor)} kcal.</p>
-<div class="note">${S.mode === "day" ? "Chế độ theo ngày: mỗi ngày có cùng mục tiêu, không bù trừ giữa các ngày." : `Chế độ theo tuần: ngân sách ${num(7 * c.t)} kcal mỗi tuần. Ăn nhiều hơn một ngày thì các ngày sau tự giảm nhẹ (không dưới 80% mục tiêu ngày).`}</div></div>` : "");
+<p><button class="btn" data-a="calc">${S.p ? "Lưu và tính lại" : "Tính mục tiêu và bắt đầu"}</button></p></div>`;
+  if (c) h += `<div class="card"><div class="mute">Mục tiêu mỗi ngày</div><div class="big">${num(c.t)} kcal</div><p class="mute">TDEE ${num(c.tdee)} kcal · BMR ${num(c.bmr)} kcal · đạm tham khảo ${num(c.pr)} g mỗi ngày. Công thức Mifflin–St Jeor; mức sàn an toàn ${num(c.floor)} kcal.</p></div>`;
+  h += `<div class="card" id="upgrade"><h2>Gói nâng cao (sắp ra mắt)</h2><p class="mute">Chọn gói bạn muốn dùng nếu EasyNutrition ra mắt. Hiện chưa thu tiền thật.</p>
+${PLANS.slice(1).map(([n, d]) => `<div class="price ${S.up && S.up.choice === n ? "on" : ""}"><b>${esc(n)}</b><br><span class="mute">${esc(d)}</span><br><button class="btn small" data-a="up" data-v="${esc(n)}" style="margin-top:8px">${S.up && S.up.choice === n ? "Đã chọn" : "Chọn gói này"}</button></div>`).join("")}
+${S.up ? `<p class="mute">Cảm ơn bạn! Tính năng trả phí chưa mở.</p>` : ""}</div>`;
+  h += `<div class="card"><h2>Thông tin thử nghiệm</h2><p class="mute">Mã ẩn danh: <b>${esc(S.id)}</b> · ${S.track === "full" ? `Dùng thử 4 ngày từ ${dlabel(S.start)}, thứ tự chế độ: ${S.order === "dw" ? "ngày → tuần" : "tuần → ngày"}` : "Trải nghiệm nhanh"}</p>
+<p class="mute">${FORM_PREFILL ? (S.lastSent ? "Lần gửi số liệu gần nhất: " + new Date(S.lastSent).toLocaleString("vi-VN") : "Chưa gửi số liệu lần nào.") : "Bản này chưa gắn bảng tính của nhóm nên chưa tự gửi số liệu."}</p>
+<p><button class="btn ghost small" data-a="reset">Xóa dữ liệu và bắt đầu lại</button></p></div>`;
+  return h;
+}
+
+function demoOut() {
+  const c = S.p ? calc(S.p) : {t: 2000, floor: 1500}, T = c.t, over = demoOver;
+  const daily = [T + over, T, T, T, T, T, T];
+  const wkly = [T + over].concat(Array(6).fill(Math.max(Math.max(c.floor, 0.8 * T), T - over / 6)));
+  const mx = T + over, row = (lab, a) => `<div class="mini"><span>${lab}</span>${a.map((v, i) => `<i class="${i === 0 ? "hi" : ""}" style="height:${Math.max(3, v / mx * 72)}px" title="${num(v)} kcal"></i>`).join("")}</div>`;
+  return `${row("Theo ngày", daily)}<p class="mute">Theo ngày: hôm nay vượt ${num(over)} kcal, 6 ngày sau vẫn ${num(T)} kcal mỗi ngày. Phần vượt không được bù.</p>
+${row("Theo tuần", wkly)}<p class="mute">Theo tuần: 6 ngày sau mỗi ngày còn ${num(wkly[1])} kcal (giảm ${num(T - wkly[1])} kcal), cả 7 ngày vẫn gần đúng mục tiêu ${num(7 * T)} kcal.</p>`;
+}
+const demoInner = () => `<label for="demo">Giả sử hôm nay bạn ăn vượt mục tiêu: <b id="demoval">${num(demoOver)} kcal</b></label><input id="demo" type="range" min="200" max="1500" step="100" value="${demoOver}"><div id="demoout">${demoOut()}</div>`;
+
+function fbView() {
+  const f = S.fb, sel1 = (id, lab, opts, cur) => `<label for="${id}">${lab}</label><select id="${id}"><option value="">Chọn</option>${opts.map(o => `<option ${cur === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  const radio = (name, opts, cur) => opts.map(o => `<label class="opt"><input type="radio" name="${name}" value="${esc(o)}" ${cur === o ? "checked" : ""}> ${esc(o)}</label>`).join("");
+  const scale = (id, lab, lo, hi) => sel1(id, lab + " (1 = " + lo + ", 5 = " + hi + ")", ["1","2","3","4","5"], f[id]);
+  return `<div class="card"><h2>Góp ý cho nhóm</h2><p class="mute">Khoảng 2 phút. Câu trả lời ẩn danh, gửi cùng số liệu sử dụng của bạn.</p>
+${sel1("job", "Bạn hiện là", ["Sinh viên","Người đi làm","Khác"], f.job)}
+<h3>Hai cách tính ngân sách calo</h3><div id="demobox">${demoInner()}</div>
+<label>Bạn thích cách nào hơn?</label>${radio("pref", ["Theo tuần","Theo ngày","Như nhau"], f.pref)}
+<h3>Trải nghiệm</h3>
+${sel1("fast", "So với cách bạn vẫn làm, ghi một món trên EasyNutrition", ["Nhanh hơn nhiều","Nhanh hơn một chút","Như nhau","Chậm hơn","Trước đây tôi không ghi bữa ăn"], f.fast)}
+${scale("trust", "Bạn tin con số calo của ứng dụng", "không tin", "rất tin")}
+${scale("ease", "Ứng dụng dễ dùng", "rất khó", "rất dễ")}
+${scale("cont", "Bạn muốn tiếp tục dùng", "không muốn", "rất muốn")}
+${scale("rec", "Bạn sẽ giới thiệu cho bạn bè", "chắc chắn không", "chắc chắn có")}
+<h3>Nếu EasyNutrition ra mắt, bạn sẽ chọn</h3>${radio("goi", PLANS.map(p => p[0]), f.goi || (S.up ? S.up.choice : ""))}
+<label>Tính năng nào khiến bạn sẵn sàng trả phí?</label>${FEATS.map(o => `<label class="opt"><input type="checkbox" name="feat" value="${esc(o)}" ${(f.feat || []).includes(o) ? "checked" : ""}> ${esc(o)}</label>`).join("")}
+<label for="pain">Điều khó chịu nhất khi dùng</label><textarea id="pain" rows="2">${esc(f.pain || "")}</textarea>
+<label for="want">Tính năng bạn muốn có thêm</label><textarea id="want" rows="2">${esc(f.want || "")}</textarea>
+<label>Bạn có đồng ý phỏng vấn ngắn khoảng 10 phút không?</label>${radio("pv", ["Có","Không"], f.pv)}
+<label for="lh">Zalo hoặc email nếu đồng ý phỏng vấn (không bắt buộc)</label><input id="lh" value="${esc(f.lh || "")}">
+<p><button class="btn" data-a="fbsend">${S.fbDone ? "Cập nhật góp ý" : "Gửi góp ý"}</button></p></div>
+<div class="card"><button class="btn ghost small" data-a="showsum">${showSum ? "Ẩn" : "Xem"} bản tóm tắt dữ liệu</button>${showSum ? `<textarea id="st" rows="10" readonly>${esc(JSON.stringify(payload(), null, 1))}</textarea><p><button class="btn alt small" data-a="copy">Sao chép</button> <span class="mute">Dùng khi nhóm nhờ gửi thủ công.</span></p>` : ""}</div>
+<p class="mute">Có ${FOODS.length} món và thực phẩm. Số liệu dinh dưỡng và khối lượng mỗi phần là giá trị tham khảo, chưa được thẩm định với Bảng thành phần thực phẩm Việt Nam của Viện Dinh dưỡng.</p>`;
 }
 
 const med = a => { if (!a.length) return null; a = [...a].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
-function stats() {
-  const days = [...new Set(S.log.map(e => e.d))].sort(), t = {};
-  ["search","saved","manual"].forEach(k => { const v = med(S.log.filter(e => e.m === k && e.ms).map(e => e.ms / 1000)); t[k] = v == null ? null : +v.toFixed(1); });
+function payload() {
+  const days = [...new Set(S.log.map(e => e.d))].sort(), tds = days.map(trialDay).filter(x => x >= 1);
+  const mt = k => { const v = med(S.log.filter(e => e.m === k && e.ms).map(e => e.ms)); return v == null ? "" : Math.round(v); };
   const cnt = k => S.log.filter(e => e.m === k).length;
-  return {days, t, c: {search: cnt("search"), saved: cnt("saved"), manual: cnt("manual")}};
+  const inMode = m => S.track === "full" ? days.filter(d => trialDay(d) >= 1 && trialDay(d) <= 4 && modeFor(d) === m).length : "";
+  const ua = navigator.userAgent, a = S.p ? S.p.age : 0, f = S.fb;
+  const manual = [...new Set(S.log.filter(e => e.m === "manual").map(e => e.n))].join("; ").slice(0, 400);
+  return {ID: S.id, VER, FB: S.fbDone ? "Có" : "Không", TRK: S.track === "full" ? "Dùng thử 4 ngày" : "Trải nghiệm nhanh",
+    ORD: S.track === "full" ? (S.order === "dw" ? "Ngày → Tuần" : "Tuần → Ngày") : "", START: S.start || "", DAYN: trialDay(today()),
+    OS: /iPhone|iPad|iPod/.test(ua) ? "iPhone/iPad" : /Android/.test(ua) ? "Android" : "Máy tính",
+    AGE: !a ? "" : a <= 22 ? "18–22" : a <= 30 ? "23–30" : a <= 45 ? "31–45" : "Trên 45", SEX: S.p ? (S.p.sex === "m" ? "Nam" : "Nữ") : "",
+    JOB: f.job || "", GOAL: S.p ? GOALS[S.p.goal][0] : "", NMON: S.log.length, NDAY: days.length, DAYS: tds.join(" "), D4: tds.includes(4) ? "Có" : "Không",
+    DM_DAY: inMode("day"), DM_WEEK: inMode("week"), MTIM: cnt("search"), MLUU: cnt("saved"), MTAY: cnt("manual"), TTIM: mt("search"), TLUU: mt("saved"), TTAY: mt("manual"),
+    MGAM: S.log.filter(e => e.wg).length, MTHIEU: manual, NFAV: S.fav.length, NHAC: S.cal ? "Có" : "Không", UPB: S.up ? S.up.choice : "Chưa",
+    CHECK: S.track === "quick" ? quickSteps().filter(x => x[1]).length + "/7" : "", PREF: f.pref || "", FAST: f.fast || "", TRUST: f.trust || "", EASE: f.ease || "",
+    CONT: f.cont || "", REC: f.rec || "", GOI: f.goi || "", FEAT: (f.feat || []).join("; "), PAIN: (f.pain || "").slice(0, 500), WANT: (f.want || "").slice(0, 500),
+    PV: f.pv || "", LH: (f.lh || "").slice(0, 100)};
 }
-function summary() {
-  const s = stats(), first = s.days[0];
-  return JSON.stringify({id: S.id, ma: S.code || null, che_do: S.mode === "day" ? "theo ngày" : "theo tuần", mon_da_ghi: S.log.length, ngay_ghi: s.days.length,
-    ngay_thu: s.days.map(d => Math.round((pd(d) - pd(first)) / 864e5) + 1), trung_vi_giay: s.t, so_mon_theo_cach: s.c, mon_da_luu: S.fav.length,
-    nang_cap: S.up ? S.up.choice : null, de_dung: S.fb.ease || null, muon_dung_tiep: S.fb.cont || null, y_kien: S.fb.text || ""}, null, 1);
+function endpoint() {
+  if (!FORM_PREFILL) return null;
+  const m = {};
+  FORM_PREFILL.replace(/entry\.(\d+)=X([A-Z0-9_]+)/g, (x, id, k) => { m[k] = id; return x; });
+  return {url: FORM_PREFILL.split("?")[0].replace(/\/viewform$/, "/formResponse"), m};
 }
-function formUrl() {
-  const s = stats(), map = {XID: (S.code ? S.code + " / " : "") + S.id, XBUA: S.log.length, XNGAY: s.days.length, XBTIM: s.c.search, XBLUU: s.c.saved, XBTAY: s.c.manual,
-    XTTIM: s.t.search == null ? "" : s.t.search, XTLUU: s.t.saved == null ? "" : s.t.saved, XTTAY: s.t.manual == null ? "" : s.t.manual, XGOI: S.up ? S.up.choice : "Chưa chọn"};
-  return FORM_PREFILL.replace(/=(X[A-Z]+)(?=&|$)/g, (m, k) => k in map ? "=" + encodeURIComponent(map[k]) : m);
-}
-
-function upView() {
-  const f = S.fb;
-  return `<div class="card"><h2>Gói nâng cao (sắp ra mắt)</h2><p class="mute">Chọn gói bạn muốn dùng. Hiện chưa thu tiền thật; nhóm chỉ ghi nhận lựa chọn của bạn.</p>
-<div class="price"><b>Cơ bản · 19.000 đ/tháng</b><br><span class="mute">Thêm lượt chụp ảnh, lưu công thức không giới hạn</span><br><button class="btn" data-a="up" data-v="Cơ bản 19.000đ" style="margin-top:8px">Chọn gói Cơ bản</button></div>
-<div class="price"><b>Pro · 49.000 đ/tháng</b><br><span class="mute">Ảnh không giới hạn, báo cáo vi chất, meal-prep nâng cao, không quảng cáo, đồng bộ đồng hồ</span><br><button class="btn" data-a="up" data-v="Pro 49.000đ" style="margin-top:8px">Chọn gói Pro</button></div>
-${S.up ? `<div class="note">Cảm ơn bạn! Bạn đã chọn: ${esc(S.up.choice)}. Tính năng trả phí chưa mở.</div>` : ""}</div>
-<div class="card"><h2>Gửi kết quả cho nhóm</h2><p class="mute">Làm vào ngày cuối thử nghiệm.</p>
-${FORM_PREFILL ? `<a class="btn" href="${esc(formUrl())}" target="_blank" rel="noopener">Gửi cho nhóm (mở biểu mẫu đã điền sẵn)</a><p class="mute">Số liệu ứng dụng đã được điền sẵn; bạn chỉ trả lời thêm vài câu về trải nghiệm.</p>` : ""}
-<label for="ease">Mức dễ dùng (1–5)</label><select id="ease">${[0,1,2,3,4,5].map(n => `<option value="${n}" ${f.ease == n ? "selected" : ""}>${n || "Chọn"}</option>`).join("")}</select>
-<label for="cont">Muốn tiếp tục dùng (1–5)</label><select id="cont">${[0,1,2,3,4,5].map(n => `<option value="${n}" ${f.cont == n ? "selected" : ""}>${n || "Chọn"}</option>`).join("")}</select>
-<label for="ft">Điều khó chịu nhất</label><textarea id="ft" rows="2">${esc(f.text || "")}</textarea>
-<p><button class="btn ${FORM_PREFILL ? "ghost" : ""}" data-a="sum">Tạo bản tóm tắt ẩn danh</button></p><div id="sumbox"></div>
-<p class="mute">Bản tóm tắt không chứa tuổi, chiều cao, cân nặng hay tên món.</p>
-<p><button class="btn ghost" data-a="reset">Xóa toàn bộ dữ liệu trên máy</button></p></div>
-<p class="mute">Có ${FOODS.length} món và thực phẩm. Số liệu dinh dưỡng là giá trị tham khảo, chưa được thẩm định với Bảng thành phần thực phẩm Việt Nam của Viện Dinh dưỡng.</p>`;
+// Gửi bản tóm tắt mới nhất (mỗi lần gửi là một dòng; bảng tính lấy dòng mới nhất của từng mã).
+function send(force) {
+  const ep = endpoint();
+  if (!ep || !S.consent || !S.track || !S.dirty) return;
+  if (!force && Date.now() - S.lastSent < 30 * 60e3) return;
+  const P = payload(), body = new URLSearchParams();
+  Object.keys(ep.m).forEach(k => { if (P[k] !== undefined) body.append("entry." + ep.m[k], String(P[k])); });
+  try {
+    fetch(ep.url, {method: "POST", mode: "no-cors", body, keepalive: true}).then(() => { S.lastSent = Date.now(); S.dirty = false; persist(); }, () => {});
+  } catch (e) {}
 }
 
 const $ = id => document.getElementById(id);
+const checked = name => { const x = document.querySelector('input[name="' + name + '"]:checked'); return x ? x.value : ""; };
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-a]");
   if (!b || b.disabled) return;
   const a = b.dataset.a, v = b.dataset.v;
+  if (a === "cal") { S.cal = true; save(); setTimeout(view, 500); return; }
   if (a !== "undo") { msg = ""; undo = null; }
-  if (a === "consent") {
+  if (a === "start") {
     if (!($("ok18").checked && $("okdata").checked)) { $("cm").textContent = "Bạn cần đánh dấu cả hai ô để tiếp tục."; return; }
-    S.consent = true; save();
-  } else if (a === "tab") { tab = v; panel = null; edit = null; if (v === "week") wk = monday(sel); }
+    Object.assign(S, {consent: true, track: v, start: today(), order: Math.random() < 0.5 ? "dw" : "wd"}); save(); tab = "me"; sel = today();
+    msg = v === "full" ? "Bắt đầu bằng việc tính mục tiêu calo của bạn." : "Bắt đầu với bước 1: tính mục tiêu calo.";
+  }
+  else if (a === "tab") { tab = v; panel = null; edit = null; if (v === "week") wk = cycleStart(sel); }
   else if (a === "calc") {
     const p = {sex: $("sex").value, age: +$("age").value, h: +$("h").value, w: +$("w").value, act: +$("act").value, goal: $("goal").value};
     if (!(p.age >= 18) || !(p.h >= 120) || !(p.w >= 30)) msg = "Vui lòng nhập tuổi từ 18, chiều cao và cân nặng hợp lệ.";
-    else { S.p = p; S.code = $("code").value.trim(); S.mode = $("mode").value; save(); msg = "Đã lưu hồ sơ."; }
+    else { const first = !S.p; S.p = p; save(); if (first) { tab = "day"; msg = "Đã tính xong. Giờ hãy ghi món đầu tiên."; } else msg = "Đã lưu hồ sơ."; }
   }
   else if (a === "sel") { sel = v; edit = null; }
   else if (a === "shift") { const n = addD(sel, +v); sel = n > today() ? today() : n; edit = null; }
@@ -349,17 +461,17 @@ document.addEventListener("click", ev => {
   else if (a === "pick") {
     const f = anyFood(v); if (!f) return;
     const inp = $("qg" + b.dataset.i), raw = inp ? inp.value.trim() : "";
-    if (raw !== "") { const g = +raw; if (!(g > 0)) { msg = "Khối lượng phải lớn hơn 0."; view(); return; } addEntry(f.n, "g", g, per100(f), "search"); }
+    if (raw !== "") { const g = +raw; if (!(g > 0)) { msg = "Khối lượng phải lớn hơn 0."; view(); return; } addEntry(f.n, "g", g, per100(f), "search", true); }
     else addDefault(f, "search");
   }
-  else if (a === "quick") { const e = lastOf(v), f = anyFood(v); if (e) addEntry(v, e.u, e.q, {...e.b}, "saved"); else if (f) addDefault(f, "saved"); }
+  else if (a === "quick") { const e = lastOf(v), f = anyFood(v); if (e) addEntry(v, e.u, e.q, Object.assign({}, e.b), "saved", false); else if (f) addDefault(f, "saved"); }
   else if (a === "manual") {
     const n = $("mn").value.trim(), k = +$("mk").value;
-    if (!n || !(k >= 0) || $("mk").value === "") { msg = "Nhập tên món và số calo."; }
+    if (!n || $("mk").value === "" || !(k >= 0)) msg = "Nhập tên món và số calo.";
     else {
       const f = {n, u: "phần", k, p: +$("mp").value || 0, c: +$("mc").value || 0, f: +$("mf").value || 0, g: "Món của bạn"};
       if (!food(n)) S.custom.push(f);
-      addEntry(f.n, "phần", 1, baseOf(f), "manual");
+      addEntry(n, "phần", 1, baseOf(f), "manual");
       if ($("msave").checked && !S.fav.includes(n)) S.fav.push(n);
       save();
     }
@@ -372,9 +484,11 @@ document.addEventListener("click", ev => {
     if (!(qv > 0)) { msg = "Khẩu phần phải lớn hơn 0."; view(); return; }
     const fd = FOODS.find(f => f.n === e.n), eu = $("eu") ? $("eu").value : e.u;
     if (fd && eu !== e.u) { e.u = eu; e.b = eu === "g" ? per100(fd) : baseOf(fd); }
+    if (e.u === "g" && fd && fd.u !== "g") e.wg = true;
     e.q = qv;
     if ($("ek") && $("ek").value !== "" && +$("ek").value >= 0) e.b.k = +$("ek").value;
     if ($("ed")) e.d = $("ed").value;
+    if (e.d !== today()) S.done.other = true;
     edit = null; save(); msg = "Đã cập nhật " + e.n + ".";
   }
   else if (a === "del") {
@@ -382,35 +496,49 @@ document.addEventListener("click", ev => {
     if (i >= 0) { undo = {e: S.log[i], i}; S.log.splice(i, 1); save(); msg = "Đã xóa " + undo.e.n + "."; }
   }
   else if (a === "undo") { if (undo) { S.log.splice(undo.i, 0, undo.e); save(); } msg = ""; undo = null; }
-  else if (a === "up") { S.up = {choice: v, ts: Date.now()}; save(); }
-  else if (a === "sum") {
-    S.fb = {ease: +$("ease").value, cont: +$("cont").value, text: $("ft").value}; save(); view();
-    $("sumbox").innerHTML = `<textarea id="st" rows="10" readonly>${esc(summary())}</textarea><p><button class="btn alt" data-a="copy">Sao chép bản tóm tắt</button></p>`;
-    return;
+  else if (a === "up") { S.up = {choice: v, ts: Date.now()}; save(); msg = "Đã ghi nhận lựa chọn gói " + v + "."; }
+  else if (a === "fbsend") {
+    const f = {job: $("job").value, pref: checked("pref"), fast: $("fast").value, trust: $("trust").value, ease: $("ease").value, cont: $("cont").value, rec: $("rec").value,
+      goi: checked("goi"), feat: [...document.querySelectorAll('input[name="feat"]:checked')].map(x => x.value), pain: $("pain").value.trim(), want: $("want").value.trim(), pv: checked("pv"), lh: $("lh").value.trim()};
+    const miss = [["job","nghề nghiệp"],["pref","cách tính ngân sách"],["fast","tốc độ ghi"],["trust","mức tin"],["ease","dễ dùng"],["cont","muốn dùng tiếp"],["rec","giới thiệu"],["goi","gói sẽ chọn"]].filter(([k]) => !f[k]).map(x => x[1]);
+    S.fb = f; S.done.demo = true;
+    if (miss.length) { save(); msg = "Còn thiếu: " + miss.join(", ") + "."; view(); window.scrollTo(0, 0); return; }
+    S.fbDone = true; save(); send(true);
+    msg = FORM_PREFILL ? "Đã gửi góp ý. Cảm ơn bạn rất nhiều!" : "Đã lưu góp ý. Bản này chưa gắn bảng tính nên chưa gửi được; hãy sao chép bản tóm tắt bên dưới.";
+    if (!FORM_PREFILL) showSum = true;
+    window.scrollTo(0, 0);
   }
+  else if (a === "showsum") { showSum = !showSum; }
   else if (a === "copy") {
     const t = $("st");
-    try { navigator.clipboard.writeText(t.value).then(() => { msg = "Đã sao chép. Dán vào biểu mẫu hoặc nhóm Zalo của dự án."; view(); }, () => { t.select(); }); } catch (x) { t.select(); }
+    try { navigator.clipboard.writeText(t.value).then(() => { msg = "Đã sao chép bản tóm tắt."; view(); }, () => t.select()); } catch (x) { t.select(); }
     return;
   }
   else if (a === "reset") {
     if (!b.dataset.c) { b.dataset.c = "1"; b.textContent = "Bấm lần nữa để xác nhận xóa"; return; }
-    S = {id: S.id, consent: false, p: null, code: "", mode: "week", log: [], fav: [], custom: [], fb: {}, up: null}; save(); tab = "day"; sel = today();
+    S = Object.assign(blank(), {id: S.id}); persist(); tab = "day"; sel = today(); panel = null;
   }
   view();
+  if (S.dirty) send(false);
 });
 document.addEventListener("change", ev => {
-  if (ev.target.id !== "eu") return;
+  const t = ev.target;
+  if (t.name === "pref") { S.done.demo = true; persist(); }
+  if (t.id !== "eu") return;
   const e = S.log.find(x => x.id === edit), fd = e && FOODS.find(f => f.n === e.n), q0 = +$("eq").value;
   if (!fd || !fd.w || !(q0 > 0)) return;
   const curG = $("eq").step === "10";
-  if (ev.target.value === "g" && !curG) { $("eq").value = Math.round(q0 * fd.w); $("eq").step = 10; }
-  else if (ev.target.value !== "g" && curG) { $("eq").value = +(q0 / fd.w).toFixed(2); $("eq").step = 0.5; }
+  if (t.value === "g" && !curG) { $("eq").value = Math.round(q0 * fd.w); $("eq").step = 10; }
+  else if (t.value !== "g" && curG) { $("eq").value = +(q0 / fd.w).toFixed(2); $("eq").step = 0.5; }
 });
 document.addEventListener("input", ev => {
-  if (ev.target.id === "q") { q = ev.target.value; const p = ev.target.selectionStart; view(); const n = $("q"); if (n) { n.focus(); n.setSelectionRange(p, p); } }
+  const t = ev.target;
+  if (t.id === "q") { q = t.value; const p = t.selectionStart; view(); const n = $("q"); if (n) { n.focus(); n.setSelectionRange(p, p); } }
+  else if (t.id === "demo") { demoOver = +t.value; if (!S.done.demo) { S.done.demo = true; persist(); } $("demoout").innerHTML = demoOut(); $("demoval").textContent = num(demoOver) + " kcal"; }
 });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") send(true); });
 view();
+send(false);
 }
 </script>
 </body>
