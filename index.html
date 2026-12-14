@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EasyNutrition – bản thử nghiệm MVP</title>
+<meta name="claude:search" content="Ứng dụng thử nghiệm EasyNutrition: tính TDEE, ghi bữa ăn từ khoảng 150 món Việt và thực phẩm đơn, xem và sửa nhật ký từng ngày trong tuần, lưu món yêu thích để chọn nhanh, ngân sách calo theo tuần hoặc theo ngày. Có màn hình nâng cấp giả và bản tóm tắt để gửi biểu mẫu kiểm định. Giao diện đỏ vàng, giống ứng dụng theo dõi calo như MyFitnessPal.">
+<style>
+:root{--bg:#faf7f6;--card:#fff;--ink:#2b2b2b;--mute:#6b6b6b;--line:#e6dede;--red:#bf2034;--gold:#df9913;--tint:#fbeaec;--track:#ece6e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1718;--card:#262021;--ink:#f2eded;--mute:#b3a9aa;--line:#3a3233;--red:#e8505f;--gold:#e8a93a;--tint:#3a2226;--track:#3a3233}}
+:root[data-theme="dark"]{--bg:#1b1718;--card:#262021;--ink:#f2eded;--mute:#b3a9aa;--line:#3a3233;--red:#e8505f;--gold:#e8a93a;--tint:#3a2226;--track:#3a3233}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lato,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding-block:12px 40px;padding-left:max(4vw,14px,env(safe-area-inset-left,0px));padding-right:max(4vw,14px,env(safe-area-inset-right,0px))}
+header{padding:6px 0 10px}
+header b{font-size:20px;color:var(--red)}
+header small{color:var(--mute)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.tabs button{flex:1;min-width:0;white-space:nowrap;padding:9px 6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+h2{font-size:18px;margin:0 0 8px}
+h3{font-size:15px;margin:14px 0 6px}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.btn{padding:10px 14px;border:0;border-radius:10px;background:var(--red);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:var(--tint);color:var(--red)}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.small{padding:7px 10px;font-size:14px}
+.big{font-size:34px;font-weight:800;color:var(--red);line-height:1.1}
+.mute{color:var(--mute);font-size:14px}
+.bar{height:12px;border-radius:8px;background:var(--track);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--red)}
+.bar.gold i{background:var(--gold)}
+.bar.over i{background:#8e1224}
+.item{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.item:last-child{border:0}
+.item>div:first-child{flex:1;min-width:150px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:7px 11px;border-radius:20px;background:var(--tint);color:var(--red);font:inherit;font-weight:700;font-size:14px;border:0;cursor:pointer}
+.star{background:none;border:0;font-size:22px;cursor:pointer;color:var(--gold);padding:0 4px;line-height:1}
+.note{background:var(--tint);border-radius:10px;padding:10px;font-size:14px;margin:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.price{border:2px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.days{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr)) auto;gap:4px;align-items:center;margin:4px 0}
+.days button{padding:6px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:13px;cursor:pointer;line-height:1.25}
+.days button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.days button:disabled{opacity:.35;cursor:default}
+.days .dot::after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--gold);margin:3px auto 0}
+.days .nav{border:0;background:none;font-size:22px;padding:0 6px}
+.chart{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:150px;align-items:end}
+.chart button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;background:none;border:0;color:var(--ink);font:inherit;font-size:12px;cursor:pointer;padding:0}
+.chart i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--gold)}
+.chart .sel i{background:var(--red)}
+.tline{position:absolute;left:0;right:0;border-top:2px dashed var(--mute);pointer-events:none}
+.dn{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:var(--mute);margin-top:4px}
+.qty{width:84px;padding:7px}
+.ctl{display:flex;align-items:center;gap:6px;margin-left:auto}
+.grp{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+.grp button{flex:none;white-space:nowrap;padding:6px 10px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.grp button.on{background:var(--ink);color:var(--card)}
+.edit{width:100%;background:var(--bg);border-radius:10px;padding:10px;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.edit>div{flex:1;min-width:110px}
+.dr{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;color:var(--ink);font:inherit;text-align:left}
+.nw{white-space:nowrap}
+</style>
+<style>html,body{margin:0;-webkit-text-size-adjust:100%}</style>
+</head>
+<body>
+<main>
+<header><b>EasyNutrition</b><br><small>Bản thử nghiệm MVP · không thay thế tư vấn y khoa</small></header>
+<div id="app"><div class="card"><h2>Ứng dụng chưa chạy</h2><p>Nếu bạn thấy dòng này, trình xem đang mở file không chạy được ứng dụng (thường gặp khi mở file từ Zalo, Messenger hoặc ứng dụng Tệp trên iPhone). Hãy mở bằng đường link trong Safari hoặc Chrome.</p></div></div>
+</main>
+<script>
+{
+// Sau khi chạy đoạn mã tạo biểu mẫu, dán "Đường dẫn điền sẵn" vào đây để bật nút "Gửi cho nhóm".
+const FORM_PREFILL = "";
+
+// [tên, đơn vị, kcal, đạm g, carb g, béo g]; đơn vị "g" nghĩa là giá trị cho 100 g. Số liệu tham khảo, chưa thẩm định.
+const RAW = [
+["Món nước",[["Phở bò","tô",450,22,60,12],["Phở gà","tô",400,24,55,9],["Phở bò tái lăn","tô",500,26,60,16],["Bún chả","suất",650,30,75,25],["Bún bò Huế","tô",520,25,62,18],["Bún riêu cua","tô",450,20,58,14],["Bún cá","tô",420,24,58,9],["Bún thang","tô",400,22,55,9],["Bún mọc","tô",430,22,58,11],["Bún ốc","tô",400,18,58,9],["Bún thịt nướng","tô",550,24,70,18],["Bún đậu mắm tôm","suất",700,28,70,32],["Hủ tiếu Nam Vang","tô",450,20,60,13],["Mì Quảng","tô",520,25,62,18],["Cao lầu","tô",500,24,65,15],["Bánh canh cua","tô",480,20,65,15],["Miến gà","tô",380,20,55,8],["Miến lươn","tô",420,20,58,11],["Mì vằn thắn","tô",420,18,58,12],["Cháo thịt bằm","tô",300,14,45,6],["Cháo gà","tô",320,18,45,7],["Cháo lòng","tô",400,18,40,18],["Mì gói","gói",380,8,52,15],["Mì gói thêm trứng","gói",455,14,53,20]]],
+["Cơm, xôi",[["Cơm tấm sườn bì chả","đĩa",750,32,90,26],["Cơm tấm sườn","đĩa",620,28,80,20],["Cơm gà xối mỡ","đĩa",750,30,85,30],["Cơm gà Hải Nam","đĩa",600,30,75,18],["Cơm rang dưa bò","đĩa",700,25,85,28],["Cơm rang thập cẩm","đĩa",650,20,85,24],["Cơm văn phòng (thịt kho, rau, canh)","suất",700,28,95,20],["Cơm bình dân 2 món mặn","suất",800,32,100,28],["Cơm bò lúc lắc","đĩa",700,32,80,26],["Cơm trắng","bát",200,4,44,0.4],["Cơm gạo lứt","bát",180,4,38,1.4],["Xôi xéo","gói",450,12,70,13],["Xôi gà","gói",550,20,80,15],["Xôi lạc","gói",450,12,70,13],["Xôi trắng","gói",350,7,75,1]]],
+["Bánh, ăn nhẹ",[["Bánh mì thịt","ổ",420,16,48,17],["Bánh mì trứng","ổ",380,14,45,15],["Bánh mì pate","ổ",400,12,47,18],["Bánh mì xíu mại","ổ",450,18,50,19],["Bánh mì không","ổ",250,8,50,2],["Bánh bao nhân thịt","cái",300,10,45,9],["Bánh cuốn","đĩa",350,13,52,9],["Bánh xèo","cái",500,15,45,28],["Bánh khọt (5 cái)","phần",350,8,35,20],["Bánh tráng trộn","phần",350,8,45,15],["Bánh chưng (1/4 cái)","miếng",350,12,50,12],["Bánh giò","cái",350,10,40,16],["Gỏi cuốn (2 cuốn)","phần",160,8,22,4],["Nem rán (3 cái)","phần",300,9,25,18],["Bột chiên","đĩa",500,10,60,24],["Bắp luộc","bắp",150,5,30,2],["Kimbap","cuộn",400,12,65,9],["Pizza","miếng",285,12,36,10],["Hamburger bò","cái",500,25,40,25],["Gà rán","miếng",320,22,12,20],["Khoai tây chiên","phần vừa",350,4,45,17],["Mì Ý sốt bò bằm","đĩa",600,25,75,20]]],
+["Món mặn, rau, canh",[["Thịt kho tàu","phần",350,22,6,26],["Thịt kho trứng","phần",400,26,6,30],["Sườn xào chua ngọt","phần",380,22,15,25],["Cá kho tộ","phần",200,24,6,9],["Cá rán","phần",250,25,3,15],["Gà luộc (1/4 con)","phần",350,35,0,22],["Thịt bò xào rau","phần",300,25,10,18],["Đậu phụ sốt cà chua","phần",220,14,10,14],["Đậu phụ rán","phần",200,12,4,15],["Trứng đúc thịt","phần",280,18,3,22],["Chả lá lốt (5 cái)","phần",300,15,6,24],["Rau muống xào tỏi","đĩa",90,3,6,6],["Rau cải luộc","đĩa",40,3,6,0.5],["Su su, bí xào","đĩa",80,2,8,5],["Nộm đu đủ","đĩa",150,5,20,6],["Canh chua cá","bát",120,12,10,4],["Canh rau ngót, rau cải","bát",40,2,6,1],["Canh bí nấu tôm","bát",70,6,6,2],["Canh cua rau đay","bát",80,6,6,3]]],
+["Thực phẩm đơn (100 g)",[["Ức gà luộc","g",165,31,0,3.6],["Đùi gà bỏ da, luộc","g",175,26,0,8],["Thịt bò thăn, chín","g",190,28,0,8],["Thịt lợn nạc, chín","g",210,28,0,10],["Thịt ba chỉ, chín","g",450,10,0,45],["Sườn lợn, chín","g",290,24,0,21],["Cá hồi, chín","g",205,22,0,12],["Cá basa, chín","g",130,17,0,7],["Cá ngừ hộp ngâm nước","g",116,26,0,1],["Tôm luộc","g",99,24,0,0.3],["Mực luộc","g",92,16,3,1.4],["Trứng gà (1 quả khoảng 50 g)","g",143,13,0.7,9.5],["Lòng trắng trứng","g",52,11,0.7,0.2],["Đậu phụ","g",95,10.9,0.7,5.4],["Cơm trắng (theo gam)","g",130,2.7,28,0.3],["Cơm gạo lứt (theo gam)","g",123,2.7,26,1],["Bún tươi","g",110,1.7,25,0.1],["Bánh phở","g",141,3.2,32,0.1],["Miến khô","g",332,0.6,82,0.1],["Yến mạch","g",389,17,66,7],["Bánh mì sandwich","g",265,9,49,3.2],["Khoai lang luộc","g",86,1.6,20,0.1],["Khoai tây luộc","g",87,1.9,20,0.1],["Ngô ngọt luộc","g",96,3.4,21,1.5],["Bông cải xanh luộc","g",35,2.4,7,0.4],["Rau muống luộc","g",25,3,3,0.2],["Cải bó xôi","g",23,2.9,3.6,0.4],["Cà chua","g",18,0.9,3.9,0.2],["Dưa chuột","g",15,0.7,3.6,0.1],["Cà rốt","g",41,0.9,10,0.2],["Đậu nành Nhật (edamame)","g",121,12,9,5],["Lạc rang","g",585,26,21,49],["Hạt điều","g",553,18,30,44],["Hạnh nhân","g",579,21,22,50],["Bơ đậu phộng","g",588,25,20,50],["Dầu ăn","g",884,0,0,100],["Sữa tươi không đường","g",62,3.2,4.8,3.4],["Sữa chua không đường","g",61,3.5,4.7,3.3],["Sữa chua Hy Lạp","g",97,9,3.6,5],["Mật ong","g",304,0.3,82,0]]],
+["Trái cây (100 g)",[["Chuối","g",89,1.1,23,0.3],["Táo","g",52,0.3,14,0.2],["Cam","g",47,0.9,12,0.1],["Xoài chín","g",60,0.8,15,0.4],["Dưa hấu","g",30,0.6,8,0.2],["Ổi","g",68,2.6,14,1],["Bơ (quả)","g",160,2,9,15],["Thanh long","g",60,1.2,13,0.4],["Đu đủ chín","g",43,0.5,11,0.3],["Nho","g",69,0.7,18,0.2]]],
+["Đồ uống",[["Cà phê đen không đường","ly",5,0.3,0,0],["Cà phê sữa đá","ly",140,3,22,4],["Bạc xỉu","ly",180,4,26,6],["Trà sữa trân châu","ly",450,3,75,15],["Trà đào cam sả","ly",200,0,50,0],["Trà đá, nước lọc","ly",0,0,0,0],["Nước ngọt có ga (330 ml)","lon",140,0,35,0],["Nước mía","ly",180,0,45,0],["Sinh tố bơ","ly",350,4,45,18],["Nước cam ép","ly",110,1.7,26,0.5],["Bia (330 ml)","lon",150,1.6,13,0],["Sữa đậu nành có đường","ly",130,7,15,4],["Sữa tươi có đường (180 ml)","hộp",140,6,17,6],["Whey protein (1 muỗng 30 g)","muỗng",120,24,3,1.5]]],
+["Ăn vặt, tráng miệng",[["Sữa chua có đường","hộp",100,4,16,2],["Bim bim (gói 40 g)","gói",210,2.5,22,13],["Bánh quy (3 cái)","phần",150,2,20,7],["Socola sữa (thanh 40 g)","thanh",220,3,24,13],["Kem ốc quế","cái",250,4,30,13],["Chè đậu xanh","cốc",250,6,50,2],["Chè thập cẩm","cốc",350,6,70,6],["Hoa quả dầm","cốc",300,4,50,10],["Bánh flan","cái",130,4,20,4],["Xúc xích","cây",150,6,3,13],["Trứng vịt lộn","quả",180,13,4,12],["Trứng gà luộc","quả",75,6.3,0.6,5],["Trứng ốp la","quả",110,7,0.5,9]]]
+];
+const FOODS = [];
+RAW.forEach(([g, l]) => l.forEach(x => FOODS.push({n: x[0], u: x[1], k: x[2], p: x[3], c: x[4], f: x[5], g})));
+// Khối lượng ước tính (g) của 1 phần; với thực phẩm tính theo 100 g là khẩu phần gợi ý khi không nhập số gam.
+const WT = {"Phở bò": 550, "Phở gà": 550, "Phở bò tái lăn": 550, "Bún chả": 450, "Bún bò Huế": 600, "Bún riêu cua": 550, "Bún cá": 550, "Bún thang": 500, "Bún mọc": 550, "Bún ốc": 550, "Bún thịt nướng": 400, "Bún đậu mắm tôm": 400, "Hủ tiếu Nam Vang": 550, "Mì Quảng": 450, "Cao lầu": 400, "Bánh canh cua": 550, "Miến gà": 500, "Miến lươn": 500, "Mì vằn thắn": 500, "Cháo thịt bằm": 400, "Cháo gà": 400, "Cháo lòng": 450, "Mì gói": 350, "Mì gói thêm trứng": 400, "Cơm tấm sườn bì chả": 450, "Cơm tấm sườn": 380, "Cơm gà xối mỡ": 400, "Cơm gà Hải Nam": 400, "Cơm rang dưa bò": 400, "Cơm rang thập cẩm": 380, "Cơm văn phòng (thịt kho, rau, canh)": 500, "Cơm bình dân 2 món mặn": 550, "Cơm bò lúc lắc": 400, "Cơm trắng": 150, "Cơm gạo lứt": 150, "Xôi xéo": 220, "Xôi gà": 250, "Xôi lạc": 220, "Xôi trắng": 200, "Bánh mì thịt": 180, "Bánh mì trứng": 170, "Bánh mì pate": 160, "Bánh mì xíu mại": 200, "Bánh mì không": 80, "Bánh bao nhân thịt": 150, "Bánh cuốn": 300, "Bánh xèo": 250, "Bánh khọt (5 cái)": 150, "Bánh tráng trộn": 150, "Bánh chưng (1/4 cái)": 200, "Bánh giò": 180, "Gỏi cuốn (2 cuốn)": 150, "Nem rán (3 cái)": 120, "Bột chiên": 300, "Bắp luộc": 200, "Kimbap": 250, "Pizza": 110, "Hamburger bò": 220, "Gà rán": 130, "Khoai tây chiên": 115, "Mì Ý sốt bò bằm": 350, "Thịt kho tàu": 150, "Thịt kho trứng": 200, "Sườn xào chua ngọt": 180, "Cá kho tộ": 150, "Cá rán": 130, "Gà luộc (1/4 con)": 250, "Thịt bò xào rau": 200, "Đậu phụ sốt cà chua": 200, "Đậu phụ rán": 120, "Trứng đúc thịt": 150, "Chả lá lốt (5 cái)": 150, "Rau muống xào tỏi": 200, "Rau cải luộc": 200, "Su su, bí xào": 200, "Nộm đu đủ": 200, "Canh chua cá": 300, "Canh rau ngót, rau cải": 250, "Canh bí nấu tôm": 300, "Canh cua rau đay": 300, "Cà phê đen không đường": 100, "Cà phê sữa đá": 250, "Bạc xỉu": 300, "Trà sữa trân châu": 500, "Trà đào cam sả": 450, "Trà đá, nước lọc": 300, "Nước ngọt có ga (330 ml)": 330, "Nước mía": 350, "Sinh tố bơ": 350, "Nước cam ép": 250, "Bia (330 ml)": 330, "Sữa đậu nành có đường": 250, "Sữa tươi có đường (180 ml)": 180, "Whey protein (1 muỗng 30 g)": 30, "Sữa chua có đường": 100, "Bim bim (gói 40 g)": 40, "Bánh quy (3 cái)": 30, "Socola sữa (thanh 40 g)": 40, "Kem ốc quế": 100, "Chè đậu xanh": 300, "Chè thập cẩm": 350, "Hoa quả dầm": 300, "Bánh flan": 100, "Xúc xích": 50, "Trứng vịt lộn": 70, "Trứng gà luộc": 50, "Trứng ốp la": 50, "Trứng gà (1 quả khoảng 50 g)": 50, "Lòng trắng trứng": 33, "Cơm trắng (theo gam)": 150, "Cơm gạo lứt (theo gam)": 150, "Bún tươi": 200, "Bánh phở": 200, "Miến khô": 50, "Yến mạch": 40, "Bánh mì sandwich": 60, "Lạc rang": 30, "Hạt điều": 30, "Hạnh nhân": 30, "Bơ đậu phộng": 30, "Dầu ăn": 10, "Sữa tươi không đường": 200, "Sữa chua Hy Lạp": 150, "Mật ong": 20, "Chuối": 120, "Táo": 180, "Cam": 150, "Xoài chín": 200, "Dưa hấu": 300, "Ổi": 150, "Bơ (quả)": 150, "Thanh long": 300, "Đu đủ chín": 200, "Nho": 100};
+FOODS.forEach(f => f.w = WT[f.n] || (f.u === "g" ? 100 : null));
+const GROUPS = RAW.map(r => r[0]);
+const ACT = [["Ít vận động (ngồi nhiều)",1.2],["Nhẹ (1–3 buổi/tuần)",1.375],["Vừa (3–5 buổi/tuần)",1.55],["Nhiều (6–7 buổi/tuần)",1.725],["Rất nhiều (tập 2 lần/ngày)",1.9]];
+const GOALS = {cut:["Giảm mỡ",0.82,2], keep:["Duy trì",1,1.6], bulk:["Tăng cơ",1.08,1.8]};
+const DN = ["T2","T3","T4","T5","T6","T7","CN"];
+const KEY = "easynutrition_mvp_v2", OLD = "easynutrition_mvp_v1";
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+let S = {id: uid().slice(0, 6), consent: false, p: null, code: "", mode: "week", log: [], fav: [], custom: [], fb: {}, up: null};
+try {
+  const r = localStorage.getItem(KEY);
+  if (r) Object.assign(S, JSON.parse(r));
+  else {
+    const o = localStorage.getItem(OLD);
+    if (o) {
+      const v = JSON.parse(o);
+      Object.assign(S, {id: v.id || S.id, consent: !!v.consent, p: v.p || null, fb: v.fb || {}, up: v.up || null});
+      S.log = (v.log || []).map(e => ({id: uid(), d: e.d, n: e.n, u: "phần", q: 1, b: {k: e.k || 0, p: e.p || 0, c: e.c || 0, f: e.f || 0}, m: e.m || "search", ms: e.ms || 0, t: Date.now()}));
+    }
+  }
+} catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => Math.round(v).toLocaleString("vi-VN");
+const n1 = v => (Math.round(v * 10) / 10).toLocaleString("vi-VN");
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+const pad = n => String(n).padStart(2, "0");
+const ds = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const pd = s => { const [a, b, c] = s.split("-").map(Number); return new Date(a, b - 1, c); };
+const addD = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ds(d); };
+const today = () => ds(new Date());
+const monday = s => addD(s, -((pd(s).getDay() + 6) % 7));
+const week = s => { const m = monday(s); return [0,1,2,3,4,5,6].map(i => addD(m, i)); };
+const dlabel = s => { const d = pd(s); return DN[(d.getDay() + 6) % 7] + " " + d.getDate() + "/" + (d.getMonth() + 1); };
+
+const fac = e => e.u === "g" ? e.q / 100 : e.q;
+const val = (e, k) => (e.b[k] || 0) * fac(e);
+const dayLog = s => S.log.filter(e => e.d === s);
+const dayK = s => dayLog(s).reduce((a, e) => a + val(e, "k"), 0);
+const qtyText = e => e.u === "g" ? n1(e.q) + " g" : n1(e.q) + " " + e.u;
+const unitText = f => f.u === "g" ? "100 g" : "1 " + f.u;
+const food = n => FOODS.find(f => f.n === n) || S.custom.find(f => f.n === n);
+const fromEntry = n => { for (let i = S.log.length - 1; i >= 0; i--) if (S.log[i].n === n) { const e = S.log[i]; return {n, u: e.u, k: e.b.k, p: e.b.p, c: e.b.c, f: e.b.f, g: "Món của bạn"}; } return null; };
+const baseOf = f => ({k: f.k, p: f.p, c: f.c, f: f.f});
+const per100 = f => f.u === "g" ? baseOf(f) : {k: f.k * 100 / f.w, p: f.p * 100 / f.w, c: f.c * 100 / f.w, f: f.f * 100 / f.w};
+const lastOf = n => { for (let i = S.log.length - 1; i >= 0; i--) if (S.log[i].n === n) return S.log[i]; return null; };
+const anyFood = n => food(n) || fromEntry(n);
+const lastQ = n => { for (let i = S.log.length - 1; i >= 0; i--) if (S.log[i].n === n) return S.log[i].q; const f = anyFood(n); return f && f.u === "g" ? 100 : 1; };
+
+function calc(p) {
+  const bmr = 10 * p.w + 6.25 * p.h - 5 * p.age + (p.sex === "m" ? 5 : -161), tdee = bmr * p.act, g = GOALS[p.goal];
+  const floor = Math.max(bmr, p.sex === "m" ? 1500 : 1200), t = Math.max(tdee * g[1], floor);
+  return {bmr, tdee, t, floor, pr: p.w * g[2]};
+}
+// Ngân sách của một ngày: theo tuần thì chia phần còn lại của tuần cho các ngày còn lại (từ ngày đó đến chủ nhật),
+// giới hạn trong khoảng 80–130% mục tiêu ngày và không dưới mức sàn; theo ngày thì luôn bằng mục tiêu ngày.
+function allowFor(s) {
+  const c = calc(S.p);
+  if (S.mode === "day") return c.t;
+  const w = week(s), i = w.indexOf(s), before = w.slice(0, i).reduce((a, d) => a + dayK(d), 0);
+  const v = (7 * c.t - before) / (7 - i);
+  return Math.min(1.3 * c.t, Math.max(v, Math.max(c.floor, 0.8 * c.t)));
+}
+
+let tab = "day", sel = today(), wk = monday(today()), panel = null, q = "", grp = "", edit = null, msg = "", undo = null;
+
+function toggleFav(n) {
+  if (!food(n)) { const f = fromEntry(n); if (f) S.custom.push(f); }
+  S.fav = S.fav.includes(n) ? S.fav.filter(x => x !== n) : [...S.fav, n];
+  save();
+}
+function addEntry(n, u, qv, b, m) {
+  S.log.push({id: uid(), d: sel, n, u, q: qv, b, m, ms: Math.round(performance.now() - panel.t0), t: Date.now()});
+  panel.t0 = performance.now();
+  save();
+  msg = "Đã thêm " + n + " (" + (u === "g" ? n1(qv) + " g" : n1(qv) + " " + u) + ") vào " + dlabel(sel);
+}
+function addDefault(f, m) { if (f.u === "g") addEntry(f.n, "g", f.w || 100, baseOf(f), m); else addEntry(f.n, f.u, 1, baseOf(f), m); }
+const starBtn = n => `<button class="star" data-a="star" data-v="${esc(n)}" aria-label="Lưu món">${S.fav.includes(n) ? "★" : "☆"}</button>`;
+
+function view() {
+  const el = document.getElementById("app");
+  if (!S.consent) {
+    el.innerHTML = `<div class="card"><h2>Chào bạn, mời bạn dùng thử</h2><p>EasyNutrition giúp tính TDEE, ghi bữa ăn món Việt và chia ngân sách calo theo tuần. Đây là bản thử nghiệm của nhóm sinh viên HUST, số liệu dinh dưỡng chỉ mang tính tham khảo.</p>
+<p class="mute">Dữ liệu của bạn (tuổi, chiều cao, cân nặng, bữa ăn) chỉ lưu trên thiết bị này. Cuối thử nghiệm, bạn tự gửi bản tóm tắt ẩn danh cho nhóm.</p>
+<label><input type="checkbox" id="ok18" style="width:auto"> Tôi từ 18 tuổi trở lên</label><label><input type="checkbox" id="okdata" style="width:auto"> Tôi đồng ý dùng thử và lưu dữ liệu trên thiết bị này</label>
+<p class="mute" id="cm"></p><button class="btn" data-a="consent">Bắt đầu</button></div>`;
+    return;
+  }
+  if (!S.p && tab !== "me" && tab !== "up") tab = "me";
+  const tabs = [["day","Nhật ký"],["week","Tuần"],["me","Hồ sơ"],["up","Nâng cấp"]];
+  let h = `<div class="tabs">${tabs.map(t => `<button data-a="tab" data-v="${t[0]}" class="${tab === t[0] ? "on" : ""}">${t[1]}</button>`).join("")}</div>`;
+  if (msg) h += `<div class="note"><span>${esc(msg)}</span>${undo ? `<button class="btn small alt" data-a="undo">Hoàn tác</button>` : ""}</div>`;
+  h += tab === "me" ? meView() : tab === "day" ? dayView() : tab === "week" ? weekView() : upView();
+  el.innerHTML = h;
+}
+
+function strip() {
+  const t = today(), w = week(sel), canNext = addD(w[6], 1) <= t;
+  return `<div class="days"><button class="nav" data-a="shift" data-v="-7" aria-label="Tuần trước">‹</button>${w.map(d => {
+    const dd = pd(d);
+    return `<button data-a="sel" data-v="${d}" class="${d === sel ? "on" : ""} ${dayLog(d).length ? "dot" : ""}" ${d > t ? "disabled" : ""}>${DN[(dd.getDay() + 6) % 7]}<br>${dd.getDate()}</button>`;
+  }).join("")}<button class="nav" data-a="shift" data-v="7" aria-label="Tuần sau" ${canNext ? "" : "disabled"}>›</button></div>`;
+}
+
+function dayView() {
+  const c = calc(S.p), al = allowFor(sel), L = dayLog(sel), sum = k => L.reduce((a, e) => a + val(e, k), 0);
+  const eaten = sum("k"), left = al - eaten;
+  const w = week(sel), used = w.reduce((a, d) => a + dayK(d), 0);
+  let h = strip() + `<div class="card"><div class="mute">${dlabel(sel)}${sel === today() ? " · hôm nay" : ""} · ${S.mode === "day" ? "mục tiêu cố định theo ngày" : "được ăn (đã cân bằng theo tuần)"}</div>
+<div class="big">${num(al)} kcal</div><div class="bar ${left < 0 ? "over" : ""}"><i style="width:${Math.min(100, eaten / al * 100)}%"></i></div>
+<div class="row"><div><b>${num(eaten)}</b> <span class="mute">đã ăn</span></div><div style="text-align:right"><b>${num(Math.abs(left))}</b> <span class="mute">${left >= 0 ? "còn lại" : "vượt"}</span></div></div>
+<div class="mute">Đạm ${num(sum("p"))}/${num(c.pr)} g · Carb ${num(sum("c"))} g · Béo ${num(sum("f"))} g</div>
+${S.mode === "week" ? `<div class="mute" style="margin-top:6px">Tuần này: ${num(used)} / ${num(7 * c.t)} kcal</div>` : ""}</div>`;
+  h += panel ? addView() : `<button class="btn" data-a="add" style="width:100%">+ Thêm món vào ${dlabel(sel)}</button>`;
+  h += `<div class="card"><h2>Món đã ghi · ${dlabel(sel)}</h2>${L.length ? L.map(e => entryRow(e)).join("") : `<p class="mute">Chưa có món nào trong ngày này.</p>`}</div>`;
+  return h;
+}
+
+function entryRow(e) {
+  let h = `<div class="item"><div>${esc(e.n)}<div class="mute">${qtyText(e)} · ${num(val(e, "k"))} kcal · đạm ${num(val(e, "p"))} g</div></div>${starBtn(e.n)}
+<button class="btn ghost small" data-a="edit" data-v="${e.id}">Sửa</button><button class="btn ghost small" data-a="del" data-v="${e.id}">Xóa</button>`;
+  if (edit === e.id) {
+    const fd = FOODS.find(f => f.n === e.n), custom = !fd, two = fd && fd.u !== "g" && fd.w;
+    h += `<div class="edit"><div><label for="eq">${e.u === "g" ? "Khối lượng (g)" : "Số " + esc(e.u)}</label><input id="eq" type="number" inputmode="decimal" min="0.1" step="${e.u === "g" ? 10 : 0.5}" value="${+e.q.toFixed(2)}"></div>
+${two ? `<div><label for="eu">Đơn vị</label><select id="eu"><option value="${esc(fd.u)}" ${e.u !== "g" ? "selected" : ""}>${esc(fd.u)} (≈${fd.w} g)</option><option value="g" ${e.u === "g" ? "selected" : ""}>gam (đã cân)</option></select></div>` : ""}
+${custom ? `<div><label for="ek">Calo mỗi ${e.u === "g" ? "100 g" : esc(e.u)}</label><input id="ek" type="number" inputmode="decimal" min="0" value="${e.b.k}"></div>` : ""}
+<div><label for="ed">Ngày</label><select id="ed">${week(e.d).filter(d => d <= today()).map(d => `<option value="${d}" ${d === e.d ? "selected" : ""}>${dlabel(d)}</option>`).join("")}</select></div>
+<button class="btn small" data-a="esave" data-v="${e.id}">Lưu</button><button class="btn ghost small" data-a="ecancel">Hủy</button></div>`;
+  }
+  return h + `</div>`;
+}
+
+function addView() {
+  const m = panel.m;
+  let h = `<div class="card"><h2>Thêm món vào ${dlabel(sel)}</h2><div class="tabs">${[["search","Tìm món"],["saved","Đã lưu"],["manual","Nhập tay"]].map(t => `<button data-a="m" data-v="${t[0]}" class="${m === t[0] ? "on" : ""}">${t[1]}</button>`).join("")}</div>`;
+  if (m === "search") {
+    const all = FOODS.concat(S.custom), nq = norm(q);
+    const rank = f => { const x = norm(f.n); return x.startsWith(nq) ? 0 : (" " + x).includes(" " + nq) ? 1 : 2; };
+    const res = all.filter(f => (!grp || f.g === grp) && norm(f.n).includes(nq)).sort((a, b) => rank(a) - rank(b)).slice(0, 40);
+    h += `<input id="q" placeholder="Gõ tên món, có dấu hay không đều được: pho, uc ga…" value="${esc(q)}" autocomplete="off">
+<div class="grp">${["", ...GROUPS].map(g => `<button data-a="grp" data-v="${esc(g)}" class="${grp === g ? "on" : ""}">${g ? esc(g) : "Tất cả"}</button>`).join("")}</div>`;
+    h += `<p class="mute">Có cân thì nhập số gam vào ô "cân (g)" để chính xác hơn. Để trống thì tính theo 1 phần, hoặc theo khối lượng gợi ý in mờ trong ô.</p>`;
+    h += res.length ? res.map((f, i) => { const hp = per100(f.w || f.u === "g" ? f : {...f, u: "g"});
+      return `<div class="item"><div>${esc(f.n)}<div class="mute">${f.u === "g" ? `100 g: ${num(f.k)} kcal · đạm ${n1(f.p)} g` : `1 ${esc(f.u)}${f.w ? ` (≈${f.w} g)` : ""}: ${num(f.k)} kcal${f.w ? ` · 100 g: ${num(hp.k)} kcal` : ""} · đạm ${n1(f.p)} g`}</div></div><span class="ctl">${starBtn(f.n)}
+${f.u === "g" || f.w ? `<input class="qty" id="qg${i}" type="number" inputmode="decimal" min="1" step="10" placeholder="${f.u === "g" ? (f.w || 100) : "cân (g)"}" aria-label="Khối lượng (g), không bắt buộc"><span class="mute">g</span>` : ""}
+<button class="btn alt small" data-a="pick" data-v="${esc(f.n)}" data-i="${i}">Thêm</button></span></div>`; }).join("") : `<p class="mute">Không tìm thấy. Thử từ khác, hoặc dùng tab Nhập tay.</p>`;
+  } else if (m === "saved") {
+    const recent = [];
+    for (let i = S.log.length - 1; i >= 0 && recent.length < 10; i--) { const n = S.log[i].n; if (!recent.includes(n) && !S.fav.includes(n)) recent.push(n); }
+    const chip = n => { const e = lastOf(n), f = anyFood(n); if (!e && !f) return ""; const k = e ? val(e, "k") : f.k * (f.u === "g" ? (f.w || 100) / 100 : 1), qt = e ? qtyText(e) : (f.u === "g" ? (f.w || 100) + " g" : "1 " + f.u); return `<button class="chip" data-a="quick" data-v="${esc(n)}">${esc(n)} · ${esc(qt)} · ${num(k)}</button>`; };
+    h += `<h3>Món yêu thích</h3>` + (S.fav.length ? `<div class="chips">${S.fav.map(chip).join("")}</div>` : `<p class="mute">Chưa có. Bấm ☆ khi tìm món, trong nhật ký hoặc ở tab Tuần để lưu.</p>`);
+    h += `<h3>Gần đây</h3>` + (recent.length ? `<div class="chips">${recent.map(chip).join("")}</div>` : `<p class="mute">Chưa có món nào.</p>`);
+    h += `<p class="mute">Một chạm là thêm, với khẩu phần lần trước. Sửa lại trong danh sách nếu cần.</p>`;
+  } else {
+    h += `<label for="mn">Tên món</label><input id="mn"><div class="row"><div><label for="mk">Calo (kcal)</label><input id="mk" type="number" inputmode="decimal" min="0"></div><div><label for="mp">Đạm (g)</label><input id="mp" type="number" inputmode="decimal" min="0"></div></div>
+<div class="row"><div><label for="mc">Carb (g)</label><input id="mc" type="number" inputmode="decimal" min="0"></div><div><label for="mf">Béo (g)</label><input id="mf" type="number" inputmode="decimal" min="0"></div></div>
+<label><input type="checkbox" id="msave" style="width:auto"> Lưu vào món yêu thích</label><p><button class="btn" data-a="manual">Lưu món</button></p>`;
+  }
+  return h + `<p><button class="btn ghost" data-a="cancel">Đóng</button></p></div>`;
+}
+
+function weekView() {
+  const c = calc(S.p), T = c.t, t = today(), w = week(wk), vals = w.map(dayK), mx = Math.max(T * 1.4, ...vals), H = 128;
+  const used = vals.reduce((a, v) => a + v, 0), past = w.filter(d => d <= t).length;
+  const inTarget = w.filter((d, i) => d <= t && vals[i] > 0 && Math.abs(vals[i] - T) <= 0.1 * T).length;
+  let h = `<div class="card"><div class="days" style="grid-template-columns:auto 1fr auto"><button class="nav" data-a="wshift" data-v="-7">‹</button><b style="text-align:center">${dlabel(w[0])} – ${dlabel(w[6])}</b><button class="nav" data-a="wshift" data-v="7" ${addD(w[6], 1) <= t ? "" : "disabled"}>›</button></div>
+<div class="chart">${w.map((d, i) => `<button data-a="goday" data-v="${d}" class="${d === sel ? "sel" : ""}" ${d > t ? "disabled" : ""}><span>${vals[i] ? n1(vals[i] / 1000) + "k" : ""}</span><i style="height:${Math.max(2, vals[i] / mx * H)}px"></i></button>`).join("")}<div class="tline" style="bottom:${T / mx * H}px"></div></div>
+<div class="dn">${DN.map(x => `<span>${x}</span>`).join("")}</div><p class="mute">Đường nét đứt: mục tiêu ngày ${num(T)} kcal. Bấm một cột để xem và sửa ngày đó.</p>`;
+  h += S.mode === "week"
+    ? `<div class="bar gold"><i style="width:${Math.min(100, used / (7 * T) * 100)}%"></i></div><p><b>${num(used)}</b> / ${num(7 * T)} kcal ngân sách tuần · ${w.includes(t) ? `còn <b>${num(Math.max(0, 7 * T - used))}</b> kcal cho ${w.filter(d => d >= t).length} ngày (tính cả hôm nay)` : `tuần đã qua, ${used <= 7 * T ? "dưới" : "vượt"} ngân sách <b>${num(Math.abs(7 * T - used))}</b> kcal`}</p>`
+    : `<p>${inTarget}/${past} ngày nằm trong khoảng ±10% mục tiêu</p>`;
+  h += `</div><div class="card"><h2>Từng ngày</h2>${w.filter(d => d <= t).map(d => `<button class="dr" data-a="goday" data-v="${d}"><span>${dlabel(d)}</span><span class="mute nw">${dayLog(d).length} món · <b>${num(dayK(d))}</b> kcal ›</span></button>`).join("")}</div>`;
+  const agg = {};
+  S.log.filter(e => w.includes(e.d)).forEach(e => { const a = agg[e.n] || (agg[e.n] = {n: e.n, c: 0, k: 0}); a.c++; a.k += val(e, "k"); });
+  const list = Object.values(agg).sort((a, b) => b.c - a.c);
+  h += `<div class="card"><h2>Món đã ăn trong tuần</h2><p class="mute">Bấm ☆ để lưu vào lựa chọn nhanh.</p>${list.length ? list.map(a => `<div class="item"><div>${esc(a.n)}<div class="mute">${a.c} lần · ${num(a.k)} kcal</div></div>${starBtn(a.n)}</div>`).join("") : `<p class="mute">Tuần này chưa có món nào.</p>`}</div>`;
+  return h;
+}
+
+function meView() {
+  const p = S.p || {sex: "m", age: 20, h: 170, w: 60, act: 1.375, goal: "cut"}, c = S.p ? calc(p) : null;
+  return `<div class="card"><h2>Hồ sơ và TDEE (miễn phí)</h2><div class="row"><div><label for="sex">Giới tính</label><select id="sex"><option value="m" ${p.sex === "m" ? "selected" : ""}>Nam</option><option value="f" ${p.sex === "f" ? "selected" : ""}>Nữ</option></select></div><div><label for="age">Tuổi (từ 18)</label><input id="age" type="number" min="18" max="80" value="${p.age}"></div></div>
+<div class="row"><div><label for="h">Chiều cao (cm)</label><input id="h" type="number" min="120" max="220" value="${p.h}"></div><div><label for="w">Cân nặng (kg)</label><input id="w" type="number" min="30" max="200" value="${p.w}"></div></div>
+<label for="act">Mức vận động</label><select id="act">${ACT.map(a => `<option value="${a[1]}" ${p.act == a[1] ? "selected" : ""}>${a[0]}</option>`).join("")}</select>
+<label for="goal">Mục tiêu</label><select id="goal">${Object.entries(GOALS).map(([k, g]) => `<option value="${k}" ${p.goal === k ? "selected" : ""}>${g[0]}</option>`).join("")}</select>
+<h3>Thông tin thử nghiệm</h3><div class="row"><div><label for="code">Mã người thử (nhóm cấp)</label><input id="code" placeholder="T01" value="${esc(S.code || "")}"></div>
+<div><label for="mode">Chế độ ngân sách (nhóm giao)</label><select id="mode"><option value="week" ${S.mode !== "day" ? "selected" : ""}>Theo tuần</option><option value="day" ${S.mode === "day" ? "selected" : ""}>Theo ngày</option></select></div></div>
+<p><button class="btn" data-a="calc">Lưu và tính mục tiêu</button></p></div>` +
+  (c ? `<div class="card"><div class="mute">Mục tiêu mỗi ngày</div><div class="big">${num(c.t)} kcal</div><p class="mute">TDEE ${num(c.tdee)} kcal · BMR ${num(c.bmr)} kcal · đạm tham khảo ${num(c.pr)} g mỗi ngày. Công thức Mifflin–St Jeor; mức sàn an toàn ${num(c.floor)} kcal.</p>
+<div class="note">${S.mode === "day" ? "Chế độ theo ngày: mỗi ngày có cùng mục tiêu, không bù trừ giữa các ngày." : `Chế độ theo tuần: ngân sách ${num(7 * c.t)} kcal mỗi tuần. Ăn nhiều hơn một ngày thì các ngày sau tự giảm nhẹ (không dưới 80% mục tiêu ngày).`}</div></div>` : "");
+}
+
+const med = a => { if (!a.length) return null; a = [...a].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
+function stats() {
+  const days = [...new Set(S.log.map(e => e.d))].sort(), t = {};
+  ["search","saved","manual"].forEach(k => { const v = med(S.log.filter(e => e.m === k && e.ms).map(e => e.ms / 1000)); t[k] = v == null ? null : +v.toFixed(1); });
+  const cnt = k => S.log.filter(e => e.m === k).length;
+  return {days, t, c: {search: cnt("search"), saved: cnt("saved"), manual: cnt("manual")}};
+}
+function summary() {
+  const s = stats(), first = s.days[0];
+  return JSON.stringify({id: S.id, ma: S.code || null, che_do: S.mode === "day" ? "theo ngày" : "theo tuần", mon_da_ghi: S.log.length, ngay_ghi: s.days.length,
+    ngay_thu: s.days.map(d => Math.round((pd(d) - pd(first)) / 864e5) + 1), trung_vi_giay: s.t, so_mon_theo_cach: s.c, mon_da_luu: S.fav.length,
+    nang_cap: S.up ? S.up.choice : null, de_dung: S.fb.ease || null, muon_dung_tiep: S.fb.cont || null, y_kien: S.fb.text || ""}, null, 1);
+}
+function formUrl() {
+  const s = stats(), map = {XID: (S.code ? S.code + " / " : "") + S.id, XBUA: S.log.length, XNGAY: s.days.length, XBTIM: s.c.search, XBLUU: s.c.saved, XBTAY: s.c.manual,
+    XTTIM: s.t.search == null ? "" : s.t.search, XTLUU: s.t.saved == null ? "" : s.t.saved, XTTAY: s.t.manual == null ? "" : s.t.manual, XGOI: S.up ? S.up.choice : "Chưa chọn"};
+  return FORM_PREFILL.replace(/=(X[A-Z]+)(?=&|$)/g, (m, k) => k in map ? "=" + encodeURIComponent(map[k]) : m);
+}
+
+function upView() {
+  const f = S.fb;
+  return `<div class="card"><h2>Gói nâng cao (sắp ra mắt)</h2><p class="mute">Chọn gói bạn muốn dùng. Hiện chưa thu tiền thật; nhóm chỉ ghi nhận lựa chọn của bạn.</p>
+<div class="price"><b>Cơ bản · 19.000 đ/tháng</b><br><span class="mute">Thêm lượt chụp ảnh, lưu công thức không giới hạn</span><br><button class="btn" data-a="up" data-v="Cơ bản 19.000đ" style="margin-top:8px">Chọn gói Cơ bản</button></div>
+<div class="price"><b>Pro · 49.000 đ/tháng</b><br><span class="mute">Ảnh không giới hạn, báo cáo vi chất, meal-prep nâng cao, không quảng cáo, đồng bộ đồng hồ</span><br><button class="btn" data-a="up" data-v="Pro 49.000đ" style="margin-top:8px">Chọn gói Pro</button></div>
+${S.up ? `<div class="note">Cảm ơn bạn! Bạn đã chọn: ${esc(S.up.choice)}. Tính năng trả phí chưa mở.</div>` : ""}</div>
+<div class="card"><h2>Gửi kết quả cho nhóm</h2><p class="mute">Làm vào ngày cuối thử nghiệm.</p>
+${FORM_PREFILL ? `<a class="btn" href="${esc(formUrl())}" target="_blank" rel="noopener">Gửi cho nhóm (mở biểu mẫu đã điền sẵn)</a><p class="mute">Số liệu ứng dụng đã được điền sẵn; bạn chỉ trả lời thêm vài câu về trải nghiệm.</p>` : ""}
+<label for="ease">Mức dễ dùng (1–5)</label><select id="ease">${[0,1,2,3,4,5].map(n => `<option value="${n}" ${f.ease == n ? "selected" : ""}>${n || "Chọn"}</option>`).join("")}</select>
+<label for="cont">Muốn tiếp tục dùng (1–5)</label><select id="cont">${[0,1,2,3,4,5].map(n => `<option value="${n}" ${f.cont == n ? "selected" : ""}>${n || "Chọn"}</option>`).join("")}</select>
+<label for="ft">Điều khó chịu nhất</label><textarea id="ft" rows="2">${esc(f.text || "")}</textarea>
+<p><button class="btn ${FORM_PREFILL ? "ghost" : ""}" data-a="sum">Tạo bản tóm tắt ẩn danh</button></p><div id="sumbox"></div>
+<p class="mute">Bản tóm tắt không chứa tuổi, chiều cao, cân nặng hay tên món.</p>
+<p><button class="btn ghost" data-a="reset">Xóa toàn bộ dữ liệu trên máy</button></p></div>
+<p class="mute">Có ${FOODS.length} món và thực phẩm. Số liệu dinh dưỡng là giá trị tham khảo, chưa được thẩm định với Bảng thành phần thực phẩm Việt Nam của Viện Dinh dưỡng.</p>`;
+}
+
+const $ = id => document.getElementById(id);
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-a]");
+  if (!b || b.disabled) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  if (a !== "undo") { msg = ""; undo = null; }
+  if (a === "consent") {
+    if (!($("ok18").checked && $("okdata").checked)) { $("cm").textContent = "Bạn cần đánh dấu cả hai ô để tiếp tục."; return; }
+    S.consent = true; save();
+  } else if (a === "tab") { tab = v; panel = null; edit = null; if (v === "week") wk = monday(sel); }
+  else if (a === "calc") {
+    const p = {sex: $("sex").value, age: +$("age").value, h: +$("h").value, w: +$("w").value, act: +$("act").value, goal: $("goal").value};
+    if (!(p.age >= 18) || !(p.h >= 120) || !(p.w >= 30)) msg = "Vui lòng nhập tuổi từ 18, chiều cao và cân nặng hợp lệ.";
+    else { S.p = p; S.code = $("code").value.trim(); S.mode = $("mode").value; save(); msg = "Đã lưu hồ sơ."; }
+  }
+  else if (a === "sel") { sel = v; edit = null; }
+  else if (a === "shift") { const n = addD(sel, +v); sel = n > today() ? today() : n; edit = null; }
+  else if (a === "wshift") { wk = addD(wk, +v); }
+  else if (a === "goday") { sel = v; tab = "day"; panel = null; edit = null; }
+  else if (a === "add") { panel = {m: "search", t0: performance.now()}; q = ""; grp = ""; edit = null; }
+  else if (a === "m") { panel.m = v; }
+  else if (a === "grp") { grp = v; }
+  else if (a === "cancel") { panel = null; }
+  else if (a === "star") { toggleFav(v); }
+  else if (a === "pick") {
+    const f = anyFood(v); if (!f) return;
+    const inp = $("qg" + b.dataset.i), raw = inp ? inp.value.trim() : "";
+    if (raw !== "") { const g = +raw; if (!(g > 0)) { msg = "Khối lượng phải lớn hơn 0."; view(); return; } addEntry(f.n, "g", g, per100(f), "search"); }
+    else addDefault(f, "search");
+  }
+  else if (a === "quick") { const e = lastOf(v), f = anyFood(v); if (e) addEntry(v, e.u, e.q, {...e.b}, "saved"); else if (f) addDefault(f, "saved"); }
+  else if (a === "manual") {
+    const n = $("mn").value.trim(), k = +$("mk").value;
+    if (!n || !(k >= 0) || $("mk").value === "") { msg = "Nhập tên món và số calo."; }
+    else {
+      const f = {n, u: "phần", k, p: +$("mp").value || 0, c: +$("mc").value || 0, f: +$("mf").value || 0, g: "Món của bạn"};
+      if (!food(n)) S.custom.push(f);
+      addEntry(f.n, "phần", 1, baseOf(f), "manual");
+      if ($("msave").checked && !S.fav.includes(n)) S.fav.push(n);
+      save();
+    }
+  }
+  else if (a === "edit") { edit = edit === v ? null : v; }
+  else if (a === "ecancel") { edit = null; }
+  else if (a === "esave") {
+    const e = S.log.find(x => x.id === v), qv = +$("eq").value;
+    if (!e) return;
+    if (!(qv > 0)) { msg = "Khẩu phần phải lớn hơn 0."; view(); return; }
+    const fd = FOODS.find(f => f.n === e.n), eu = $("eu") ? $("eu").value : e.u;
+    if (fd && eu !== e.u) { e.u = eu; e.b = eu === "g" ? per100(fd) : baseOf(fd); }
+    e.q = qv;
+    if ($("ek") && $("ek").value !== "" && +$("ek").value >= 0) e.b.k = +$("ek").value;
+    if ($("ed")) e.d = $("ed").value;
+    edit = null; save(); msg = "Đã cập nhật " + e.n + ".";
+  }
+  else if (a === "del") {
+    const i = S.log.findIndex(x => x.id === v);
+    if (i >= 0) { undo = {e: S.log[i], i}; S.log.splice(i, 1); save(); msg = "Đã xóa " + undo.e.n + "."; }
+  }
+  else if (a === "undo") { if (undo) { S.log.splice(undo.i, 0, undo.e); save(); } msg = ""; undo = null; }
+  else if (a === "up") { S.up = {choice: v, ts: Date.now()}; save(); }
+  else if (a === "sum") {
+    S.fb = {ease: +$("ease").value, cont: +$("cont").value, text: $("ft").value}; save(); view();
+    $("sumbox").innerHTML = `<textarea id="st" rows="10" readonly>${esc(summary())}</textarea><p><button class="btn alt" data-a="copy">Sao chép bản tóm tắt</button></p>`;
+    return;
+  }
+  else if (a === "copy") {
+    const t = $("st");
+    try { navigator.clipboard.writeText(t.value).then(() => { msg = "Đã sao chép. Dán vào biểu mẫu hoặc nhóm Zalo của dự án."; view(); }, () => { t.select(); }); } catch (x) { t.select(); }
+    return;
+  }
+  else if (a === "reset") {
+    if (!b.dataset.c) { b.dataset.c = "1"; b.textContent = "Bấm lần nữa để xác nhận xóa"; return; }
+    S = {id: S.id, consent: false, p: null, code: "", mode: "week", log: [], fav: [], custom: [], fb: {}, up: null}; save(); tab = "day"; sel = today();
+  }
+  view();
+});
+document.addEventListener("change", ev => {
+  if (ev.target.id !== "eu") return;
+  const e = S.log.find(x => x.id === edit), fd = e && FOODS.find(f => f.n === e.n), q0 = +$("eq").value;
+  if (!fd || !fd.w || !(q0 > 0)) return;
+  const curG = $("eq").step === "10";
+  if (ev.target.value === "g" && !curG) { $("eq").value = Math.round(q0 * fd.w); $("eq").step = 10; }
+  else if (ev.target.value !== "g" && curG) { $("eq").value = +(q0 / fd.w).toFixed(2); $("eq").step = 0.5; }
+});
+document.addEventListener("input", ev => {
+  if (ev.target.id === "q") { q = ev.target.value; const p = ev.target.selectionStart; view(); const n = $("q"); if (n) { n.focus(); n.setSelectionRange(p, p); } }
+});
+view();
+}
+</script>
+</body>
+</html>
